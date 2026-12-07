@@ -93,6 +93,81 @@ class Day03Test {
     @ParameterizedTest
     @MethodSource
     void exampleCases(String map, int expected) {
-        assertEquals(expected, Day03.solve(map));
+        assertEquals(expected, Day03.solve(map, false));
+    }
+
+    static Stream<Arguments> rotatedCases() {
+        return Stream.of(
+                Arguments.of("""
+                        #...#
+                        .....
+                        .....
+                        .....
+                        #...#
+                        """, 1),
+                Arguments.of("""
+                        .#...
+                        ....#
+                        .....
+                        #....
+                        ...#.
+                        """, 1),
+                Arguments.of("""
+                        ..#..
+                        .....
+                        #...#
+                        .....
+                        ..#..
+                        """, 1),
+                Arguments.of("""
+                        ....#..
+                        .......
+                        #......
+                        .......
+                        ......#
+                        .......
+                        ..#....
+                        ##.#""", 1),
+                Arguments.of("""
+                        #..#..#
+                        .......
+                        .......
+                        #..#..#
+                        .......
+                        .......
+                        #..#..#
+                        """, 6),
+                Arguments.of("""
+                        ..#....
+                        ....#..
+                        .#....#
+                        ...#...
+                        #....#.
+                        ..#....
+                        ....#..
+                        """, 6),
+                Arguments.of("""
+                        #.###
+                        .##.#
+                        ##.##
+                        .#.#.
+                        .##.#
+                        """, 5),
+                Arguments.of("""
+                        #######
+                        #######
+                        #######
+                        #######
+                        #######
+                        #######
+                        #######
+                       """, 196)
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource
+    void rotatedCases(String map, int expected) {
+        assertEquals(expected, Day03.solve(map, true));
     }
 }
