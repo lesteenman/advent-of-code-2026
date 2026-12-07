@@ -1,19 +1,48 @@
 package me.steenman.aoc2026;
 
 public class Day03 {
-    public static int solve(String map) {
+
+    public static int solve(String map, boolean includeRotations) {
         char[][] grid = parseMap(map);
 
         int count = 0;
+        int maxGridSize = Math.min(grid.length - 1, grid[0].length - 1);
 
         for (int r = 0; r < grid.length; r++) {
             for (int c = 0; c < grid[r].length; c++) {
-                if (grid[r][c] != '#') continue;
+                for (int size = 1; size <= maxGridSize; size++) {
+                    for (int rotation = 0; rotation < (includeRotations ? size : 1); rotation += 1) {
+                        int tlRow = r;
+                        int tlCol = c + rotation;
 
-                int maxGridSize = Math.min(grid.length - r - 1, grid[r].length - c - 1);
-                for (int s = 1; s <= maxGridSize; s++) {
-                    if (grid[r + s][c] == '#' && grid[r][c + s] == '#' && grid[r + s][c + s] == '#') {
-                        count++;
+                        int blRow = r + size - rotation;
+                        int blCol = c;
+
+                        int trRow = r + rotation;
+                        int trCol = c + size;
+
+                        int brRow = r + size;
+                        int brCol = c + size - rotation;
+
+//                        System.out.printf("Checking (s=%s,r=%s,or=[%s,%s]): tl=[%s,%s],bl=[%s,%s],tr=[%s,%s],br=[%s,%s]%n",
+//                                size, rotation,
+//                                r, c,
+//                                tlRow, tlCol,
+//                                blRow, blCol,
+//                                trRow, trCol,
+//                                brRow, brCol);
+                        try {
+                            char topLeft = grid[tlRow][tlCol];
+                            char bottomLeft = grid[blRow][blCol];
+                            char topRight = grid[trRow][trCol];
+                            char bottomRight = grid[brRow][brCol];
+                            if (topLeft == '#' && bottomLeft == '#' && topRight == '#' && bottomRight == '#') {
+//                                System.out.println("Found square!");
+                                count++;
+                            }
+                        } catch (ArrayIndexOutOfBoundsException _) {
+//                            System.out.printf("Skipping rotation=%s because one corner ends up outside the grid%n", rotation);
+                        }
                     }
                 }
             }
@@ -171,7 +200,7 @@ public class Day03 {
                 .........................................#...................................#...............................................................
                 ........#....#...........#.#.......#....#..............#......#........#...#...........#...#.................#................#..#........#..
                 """;
-        System.out.println(solve(input));
+        System.out.println(solve(input, true));
     }
 
 }
