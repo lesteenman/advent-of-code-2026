@@ -2,24 +2,22 @@ package me.steenman.aoc2026;
 
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class Day05 {
 
-    private static final int MAX_NUMBER_OF_PRESSES = 3;
+    private static final int MAX_DISPLAY_LENGTH = 4;
 
     private Set<Integer> possibleNumbers;
     private List<MicrowaveButton> buttonList;
 
     static void main() {
         final Day05 day05 = new Day05("[5] [*7] [*6] [1->9] [oct] [bksp] [9] [/2] [0->8]");
-        int sum = day05.sumOfAllPossibleNumbers();
+        int sum = day05.sumOfAllPossibleNumbers(4);
         log.info("Sum of all possible numbers: {}", sum);
     }
 
@@ -28,22 +26,31 @@ public class Day05 {
         possibleNumbers = new HashSet<>();
     }
 
-    int sumOfAllPossibleNumbers() {
+    int sumOfAllPossibleNumbers(int maxNumberOfPresses) {
         possibleNumbers.clear();
 
-        generatePossibleNumbers(0, MAX_NUMBER_OF_PRESSES);
+        generatePossibleNumbers(0, maxNumberOfPresses, List.of());
 
         return possibleNumbers.stream().mapToInt(Integer::intValue).sum();
     }
 
-    private void generatePossibleNumbers(int i, int pressesRemaining) {
-        if (pressesRemaining == 0) {
-            possibleNumbers.add(i);
-            return;
-        }
+    private void generatePossibleNumbers(int i, int pressesRemaining, List<MicrowaveButton> buttonsPressed) {
+        if (pressesRemaining == 0) return;
 
         for (MicrowaveButton button : buttonList) {
-            generatePossibleNumbers(button.apply(i), pressesRemaining - 1);
+            int newNumber = button.apply(i);
+            if (String.valueOf(newNumber).length() > MAX_DISPLAY_LENGTH) continue;
+
+            // We can skip; Since this number was already explored before.
+            if (possibleNumbers.contains(newNumber)) continue;
+            possibleNumbers.add(newNumber);
+
+            List<MicrowaveButton> newButtonsPressed = new ArrayList<>(buttonsPressed);
+            newButtonsPressed.add(button);
+
+            // log.debug("Generated unique number {} with {}", newNumber, newButtonsPressed.stream().map(MicrowaveButton::toString).collect(Collectors.joining(" ")));
+
+            generatePossibleNumbers(newNumber, pressesRemaining - 1, newButtonsPressed);
         }
     }
 
@@ -59,14 +66,29 @@ public class Day05 {
         record NumberButton(int number) implements MicrowaveButton {
             @Override
             public int apply(int currentDisplay) {
-                return currentDisplay * 10 + number;
+                int i = currentDisplay * 10 + number;
+                if (String.valueOf(i).length() > MAX_DISPLAY_LENGTH) return currentDisplay;
+
+                return i;
+            }
+
+            @Override
+            public String toString() {
+                return "[%d]".formatted(number);
             }
         }
 
         record MultiplyNumberButton(int number) implements MicrowaveButton {
             @Override
             public int apply(int currentDisplay) {
-                return currentDisplay * number;
+                int i = currentDisplay * number;
+//                if (String.valueOf(i).length() > MAX_DISPLAY_LENGTH) return currentDisplay;
+                return i;
+            }
+
+            @Override
+            public String toString() {
+                return "[*%d]".formatted(number);
             }
         }
 
@@ -75,12 +97,22 @@ public class Day05 {
             public int apply(int currentDisplay) {
                 return currentDisplay / number;
             }
+
+            @Override
+            public String toString() {
+                return "[/%d]".formatted(number);
+            }
         }
 
         record ReplaceNumberButton(int from, int to) implements MicrowaveButton {
             @Override
             public int apply(int currentDisplay) {
                 return Integer.parseInt(String.valueOf(currentDisplay).replaceAll(String.valueOf(from), String.valueOf(to)));
+            }
+
+            @Override
+            public String toString() {
+                return "[%d->%d]".formatted(from, to);
             }
         }
 
@@ -91,7 +123,14 @@ public class Day05 {
 
             @Override
             public int apply(int currentDisplay) {
-                return Integer.parseInt(Integer.toOctalString(currentDisplay), 10);
+                int i = Integer.parseInt(Integer.toOctalString(currentDisplay), 10);
+//                if (String.valueOf(i).length() > MAX_DISPLAY_LENGTH) return currentDisplay;
+                return i;
+            }
+
+            @Override
+            public String toString() {
+                return "[oct]";
             }
         }
 
@@ -103,6 +142,11 @@ public class Day05 {
             @Override
             public int apply(int currentDisplay) {
                 return currentDisplay / 10;
+            }
+
+            @Override
+            public String toString() {
+                return "[bksp]";
             }
         }
     }
