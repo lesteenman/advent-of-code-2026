@@ -33,7 +33,7 @@ public class Day06 {
             if (!matcher.matches()) {
                 throw new IllegalArgumentException("Invalid input line: " + line);
             }
-            log.info("{} parsed to {}, groupCount={}", line, groups, matcher.groupCount());
+            log.debug("{} parsed to {}, groupCount={}", line, groups, matcher.groupCount());
             int value = Integer.parseInt(matcher.group(1));
             Set<Integer> connectionValues = Arrays.stream(matcher.group(2).split(","))
                     .map(Integer::parseInt)
@@ -56,17 +56,7 @@ public class Day06 {
     }
 
     public int getMiddleLight() {
-        // Time to sort this mess out! Find the four corners, then find the light with equal distance to each.
-        List<Light> corners = new ArrayList<>();
-        for (Light light : lights.values()) {
-            if (light.numberOfConnections() == 2) {
-                corners.add(light);
-            }
-        }
-
-        if (corners.size() != 4) {
-            throw new IllegalStateException("Invalid number of corners found: %d (%s)".formatted(corners.size(), corners));
-        }
+        List<Light> corners = findCorners();
 
         log.info("Corner lights: {}", corners);
 
@@ -80,6 +70,20 @@ public class Day06 {
         }
 
         throw new IllegalStateException("No middle light found!");
+    }
+
+    private List<Light> findCorners() {
+        List<Light> corners = new ArrayList<>();
+        for (Light light : lights.values()) {
+            if (light.numberOfConnections() == 2) {
+                corners.add(light);
+            }
+        }
+
+        if (corners.size() != 4) {
+            throw new IllegalStateException("Invalid number of corners found: %d (%s)".formatted(corners.size(), corners));
+        }
+        return corners;
     }
 
     private boolean testForCenter(Light current, Collection<Light> corners) {
@@ -101,7 +105,6 @@ public class Day06 {
                 return false;
             }
 
-//            log.info("Exploring {} with distance {}", s, distance);
             while (!candidates.isEmpty()) {
                 Light next = candidates.poll();
                 visited.add(next.value());
@@ -120,12 +123,81 @@ public class Day06 {
         return false;
     }
 
-    record Light(int value, Set<Integer> connections) {
+    public Coordinate alignCoordinates(Alignment alignment1, Alignment alignment2, Alignment alignment3, int targetLightValue) {
+        Light targetLight = lights.get(targetLightValue);
+        int distance1 = distance(lights.get(alignment1.light()), targetLight);
+        int distance2 = distance(lights.get(alignment2.light()), targetLight);
+        int distance3 = distance(lights.get(alignment3.light()), targetLight);
+        log.info("Distances: {}, {}, {}", distance1, distance2, distance3);
+
+        Coordinate guess1;
+        Coordinate guess2;
+        for (int dx = -distance1; dx < distance1; dx++) {
+            int dy = distance1 - Math.abs(dx);
+
+            guess1 = new Coordinate(alignment1.coordinate.y - dy, alignment1.coordinate.x + dx);
+            int distanceto2 = guess1.distance(alignment2.coordinate);
+            int distanceto3 = guess1.distance(alignment3.coordinate);
+            if (distanceto2 == distance2 && distanceto3 == distance3) {
+                if (guess1.distance(alignment1.coordinate) != distance1) throw new IllegalStateException("Invalid solution");
+                return guess1;
+            }
+
+            guess2 = new Coordinate(alignment1.coordinate.y + dy, alignment1.coordinate.x + dx);
+            distanceto2 = guess2.distance(alignment2.coordinate);
+            distanceto3 = guess2.distance(alignment3.coordinate);
+            if (distanceto2 == distance2 && distanceto3 == distance3) {
+                if (guess2.distance(alignment1.coordinate) != distance1) throw new IllegalStateException("Invalid solution");
+                return guess2;
+            }
+        }
+
+        throw new RuntimeException("No solution found");
+    }
+
+    private int distance(Light from, Light to) {
+        Queue<Light> candidates = new ArrayDeque<>();
+        candidates.add(from);
+
+        Set<Light> nextCandidates = new HashSet<>();
+        Set<Integer> visited = new HashSet<>();
+
+        int distance = 0;
+        while (!candidates.isEmpty()) {
+            if (candidates.contains(to)) {
+                return distance;
+            }
+
+            for (Light candidate : candidates) {
+                visited.add(candidate.value);
+                candidate.connections.stream()
+                        .filter(c -> !visited.contains(c))
+                        .forEach(c -> nextCandidates.add(lights.get(c)));
+            }
+
+            candidates.clear();
+            candidates.addAll(nextCandidates);
+            nextCandidates.clear();
+            distance += 1;
+        }
+
+        throw new RuntimeException("No path found");
+    }
+
+    public record Light(int value, Set<Integer> connections) {
 
         public int numberOfConnections() {
             return connections.size();
         }
     }
+
+    public record Coordinate(int y, int x) {
+        public int distance(Coordinate coordinate) {
+            return Math.abs(y - coordinate.y) + Math.abs(x - coordinate.x);
+        }
+    }
+
+    public record Alignment(int light, Coordinate coordinate) {}
 
     static void main() {
         final Path path;
@@ -145,5 +217,11 @@ public class Day06 {
         final Day06 day06 = new Day06();
         day06.parse(input);
         log.info("Middle light found at: {}", day06.getMiddleLight());
+
+        log.info("Light 2026 is found at: {}", day06.alignCoordinates(
+                new Alignment(1, new Coordinate(47, 30)),
+                new Alignment(2, new Coordinate(29, 59)),
+                new Alignment(3, new Coordinate(56, 35)),
+                2026));
     }
 }
