@@ -123,36 +123,104 @@ public class Day06 {
         return false;
     }
 
-    public Coordinate alignCoordinates(Alignment alignment1, Alignment alignment2, Alignment alignment3, int targetLightValue) {
-        Light targetLight = lights.get(targetLightValue);
-        int distance1 = distance(lights.get(alignment1.light()), targetLight);
-        int distance2 = distance(lights.get(alignment2.light()), targetLight);
-        int distance3 = distance(lights.get(alignment3.light()), targetLight);
-        log.info("Distances: {}, {}, {}", distance1, distance2, distance3);
+    public Grid alignGrid(List<Alignment> alignments) {
+        List<Light> corners = findCorners();
+        int side = gridSize - 1;
 
-        Coordinate guess1;
-        Coordinate guess2;
-        for (int dx = -distance1; dx < distance1; dx++) {
-            int dy = distance1 - Math.abs(dx);
+        Map<Light, Set<Coordinate>> candidates = new HashMap<>();
+        for (Light corner : corners) {
+            candidates.put(corner, getCoordinates(alignments, corner));
+            log.debug("Candidates for corner {}: {}", corner.value(), candidates.get(corner));
+        }
 
-            guess1 = new Coordinate(alignment1.coordinate.y - dy, alignment1.coordinate.x + dx);
-            int distanceto2 = guess1.distance(alignment2.coordinate);
-            int distanceto3 = guess1.distance(alignment3.coordinate);
-            if (distanceto2 == distance2 && distanceto3 == distance3) {
-                if (guess1.distance(alignment1.coordinate) != distance1) throw new IllegalStateException("Invalid solution");
-                return guess1;
-            }
+        // The graph tells us which corner is opposite the first one (graph distance 2 * side);
+        // the other two are adjacent to it.
+        Light first = corners.getFirst();
+        Light opposite = corners.stream()
+                .filter(c -> distance(first, c) == 2 * side)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("No opposite corner for " + first));
+        List<Light> adjacent = corners.stream().filter(c -> c != first && c != opposite).toList();
 
-            guess2 = new Coordinate(alignment1.coordinate.y + dy, alignment1.coordinate.x + dx);
-            distanceto2 = guess2.distance(alignment2.coordinate);
-            distanceto3 = guess2.distance(alignment3.coordinate);
-            if (distanceto2 == distance2 && distanceto3 == distance3) {
-                if (guess2.distance(alignment1.coordinate) != distance1) throw new IllegalStateException("Invalid solution");
-                return guess2;
+        // Fixing one corner + the direction the square extends in fixes all other corners.
+        // Check those exact positions against each corner's own candidate set.
+        List<Grid> grids = new ArrayList<>();
+        for (Coordinate p : candidates.get(first)) {
+            for (int dy : new int[]{-side, side}) {
+                for (int dx : new int[]{-side, side}) {
+                    Coordinate diagonal = new Coordinate(p.y() + dy, p.x() + dx);
+                    Coordinate alongY = new Coordinate(p.y() + dy, p.x());
+                    Coordinate alongX = new Coordinate(p.y(), p.x() + dx);
+                    if (!candidates.get(opposite).contains(diagonal)) continue;
+
+                    // Two ways to assign the adjacent corners to the two remaining positions
+                    for (int swap = 0; swap < 2; swap++) {
+                        Light a = adjacent.get(swap);
+                        Light b = adjacent.get(1 - swap);
+                        if (candidates.get(a).contains(alongY) && candidates.get(b).contains(alongX)) {
+                            grids.add(Grid.of(List.of(
+                                    new Corner(first.value(), p),
+                                    new Corner(opposite.value(), diagonal),
+                                    new Corner(a.value(), alongY),
+                                    new Corner(b.value(), alongX))));
+                        }
+                    }
+                }
             }
         }
 
-        throw new RuntimeException("No solution found");
+        if (grids.size() != 1) {
+            throw new IllegalStateException("Expected exactly one grid placement, found %d: %s".formatted(grids.size(), grids));
+        }
+        log.info("Grid placed at: {}", grids.getFirst());
+        return grids.getFirst();
+    }
+
+    public Coordinate alignCoordinates(Alignment alignment1, Alignment alignment2, Alignment alignment3, int targetLightValue) {
+        Grid grid = alignGrid(List.of(alignment1, alignment2, alignment3));
+        Light targetLight = lights.get(targetLightValue);
+
+        int distanceFromTopLeft = distance(lights.get(grid.topLeft().light()), targetLight);
+        int distanceFromTopRight = distance(lights.get(grid.topRight().light()), targetLight);
+
+        // Offsets relative to the top-left corner, NOT absolute coordinates
+        int dx = (distanceFromTopLeft - distanceFromTopRight + gridSize - 1) / 2;
+        int dy = distanceFromTopLeft - dx;
+
+        Coordinate topLeft = grid.topLeft().coordinate();
+        return new Coordinate(topLeft.y() + dy, topLeft.x() + dx);
+    }
+
+    private Set<Coordinate> getCoordinates(List<Alignment> alignments, Light targetLight) {
+        List<Integer> distances = alignments.stream()
+                .map(a -> distance(lights.get(a.light), targetLight))
+                .toList();
+        log.debug("Distances: {}", distances);
+
+        Set<Coordinate> candidates = new HashSet<>();
+        Coordinate origin = alignments.getFirst().coordinate;
+        int radius = distances.getFirst();
+
+        for (int dx = -radius; dx <= radius; dx++) {
+            int dy = radius - Math.abs(dx);
+            // Both halves of the diamond (top and bottom); at the tips these coincide, the Set dedupes
+            for (Coordinate guess : List.of(
+                    new Coordinate(origin.y - dy, origin.x + dx),
+                    new Coordinate(origin.y + dy, origin.x + dx))) {
+                boolean isValid = true;
+                for (int i = 0; i < alignments.size(); i++) {
+                    if (guess.distance(alignments.get(i).coordinate) != distances.get(i)) {
+                        isValid = false;
+                        break;
+                    }
+                }
+                if (isValid) {
+                    candidates.add(guess);
+                }
+            }
+        }
+
+        return candidates;
     }
 
     private int distance(Light from, Light to) {
@@ -198,6 +266,26 @@ public class Day06 {
     }
 
     public record Alignment(int light, Coordinate coordinate) {}
+
+    public record Corner(int light, Coordinate coordinate) {}
+
+    public record Grid(Corner topLeft, Corner topRight, Corner bottomLeft, Corner bottomRight) {
+        /** Names four corners forming an axis-aligned square: "top" = smallest y, "left" = smallest x. */
+        static Grid of(List<Corner> corners) {
+            int minY = corners.stream().mapToInt(c -> c.coordinate().y()).min().orElseThrow();
+            int minX = corners.stream().mapToInt(c -> c.coordinate().x()).min().orElseThrow();
+            Corner tl = null, tr = null, bl = null, br = null;
+            for (Corner c : corners) {
+                boolean top = c.coordinate().y() == minY;
+                boolean left = c.coordinate().x() == minX;
+                if (top && left) tl = c;
+                else if (top) tr = c;
+                else if (left) bl = c;
+                else br = c;
+            }
+            return new Grid(tl, tr, bl, br);
+        }
+    }
 
     static void main() {
         final Path path;
