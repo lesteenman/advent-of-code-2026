@@ -1,7 +1,11 @@
 package me.steenman.aoc2026;
 
 import me.steenman.aoc2026.Day06.Coordinate;
+import me.steenman.aoc2026.Day06.Corner;
+import me.steenman.aoc2026.Day06.Grid;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -163,5 +167,99 @@ class Day06Test {
 
         // Then
         assertThat(light10Coordinate).isEqualTo(new Coordinate(2, 2));
+    }
+
+    @Test
+    void text5x5GridAlignment() {
+        // Given:
+        //  5--12-- 7-- 6--24
+        //  |   |   |   |   |
+        // 22-- 3-- 9-- 2-- 1
+        //  |   |   |   |   |
+        // 20--19--10--15--13
+        //  |   |   |   |   |
+        // 16--14--18-- 8--25
+        //  |   |   |   |   |
+        // 21--23--17--11-- 4
+        String input = """
+                3-22
+                7-12,6,9
+                17-18,11,23
+                8-25
+                16-20,21
+                15-2,10,13,8
+                4-25
+                18-10,14,8
+                14-16
+                23-14,21
+                12-3
+                1-13,24
+                9-10,3,2
+                11-4,8
+                10-19
+                13-25
+                6-24,2
+                22-20,5
+                5-12
+                19-14,20,3
+                2-1
+                """;
+        Day06 day06 = new Day06();
+        day06.parse(input);
+
+        // When: anchors placed exactly as drawn
+        Grid grid = day06.alignGrid(List.of(
+                new Day06.Alignment(1, new Coordinate(1, 4)),
+                new Day06.Alignment(2, new Coordinate(1, 3)),
+                new Day06.Alignment(8, new Coordinate(3, 3))));
+
+        // Then
+        assertThat(grid).isEqualTo(new Grid(
+                new Corner(5, new Coordinate(0, 0)),
+                new Corner(24, new Coordinate(0, 4)),
+                new Corner(21, new Coordinate(4, 0)),
+                new Corner(4, new Coordinate(4, 4))));
+
+        // When: same layout, shifted by (y+10, x+20)
+        grid = day06.alignGrid(List.of(
+                new Day06.Alignment(1, new Coordinate(11, 24)),
+                new Day06.Alignment(2, new Coordinate(11, 23)),
+                new Day06.Alignment(8, new Coordinate(13, 23))));
+
+        // Then
+        assertThat(grid).isEqualTo(new Grid(
+                new Corner(5, new Coordinate(10, 20)),
+                new Corner(24, new Coordinate(10, 24)),
+                new Corner(21, new Coordinate(14, 20)),
+                new Corner(4, new Coordinate(14, 24))));
+
+        // When: layout rotated 90 degrees clockwise ((y, x) -> (x, 4 - y)), then shifted by (y+10, x+20)
+        //  21--16--20--22-- 5
+        //  |   |   |   |   |
+        // 23--14--19-- 3--12
+        //  |   |   |   |   |
+        // 17--18--10-- 9-- 7
+        //  |   |   |   |   |
+        // 11-- 8--15-- 2-- 6
+        //  |   |   |   |   |
+        //  4--25--13-- 1--24
+        grid = day06.alignGrid(List.of(
+                new Day06.Alignment(1, new Coordinate(14, 23)),
+                new Day06.Alignment(2, new Coordinate(13, 23)),
+                new Day06.Alignment(8, new Coordinate(13, 21))));
+
+        // Then
+        assertThat(grid).isEqualTo(new Grid(
+                new Corner(21, new Coordinate(10, 20)),
+                new Corner(5, new Coordinate(10, 24)),
+                new Corner(4, new Coordinate(14, 20)),
+                new Corner(24, new Coordinate(14, 24))));
+
+        // And: a non-corner light lands where the rotated drawing says
+        assertThat(day06.alignCoordinates(
+                new Day06.Alignment(1, new Coordinate(14, 23)),
+                new Day06.Alignment(2, new Coordinate(13, 23)),
+                new Day06.Alignment(8, new Coordinate(13, 21)),
+                12)).isEqualTo(new Coordinate(11, 24));
     }
 }
