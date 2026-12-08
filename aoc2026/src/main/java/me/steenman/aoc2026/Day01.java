@@ -1,5 +1,7 @@
 package me.steenman.aoc2026;
 
+import lombok.extern.slf4j.Slf4j;
+
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
@@ -8,10 +10,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 public class Day01 {
 
     static void main(String[] args) {
-        System.out.println(perform("real-input.txt", false));
+        log.info("result: {}", perform("real-input.txt", false));
     }
 
     public static int perform(String filename, boolean mostCommon) {
@@ -35,7 +38,7 @@ public class Day01 {
             throw new RuntimeException("Could not read input file", e);
         }
 //        Path path = Path.of("src/main/resources/day01/%s".formatted(filename));
-        System.out.println(path.toAbsolutePath());
+        log.debug("Reading input from {}", path.toAbsolutePath());
 
         List<String> strings;
         try {

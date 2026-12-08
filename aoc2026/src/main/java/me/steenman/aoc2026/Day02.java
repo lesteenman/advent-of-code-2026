@@ -1,15 +1,18 @@
 package me.steenman.aoc2026;
 
+import lombok.extern.slf4j.Slf4j;
+
 import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 public class Day02 {
 
     private static final String ROUTE = "roygbv";
     private static final String OPTIMIZER = "rvbgyo";
 
     static void main() {
-        System.out.println(new Day02().performMaximizedProgram("PUZZLE_INPUT_REMOVED"));
+        log.info("result: {}", new Day02().performMaximizedProgram("PUZZLE_INPUT_REMOVED"));
     }
 
     public int performMaximizedProgram(String originalProgram) {
