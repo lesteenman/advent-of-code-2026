@@ -18,10 +18,23 @@ class Day05Test {
         Day05 day05 = new Day05(buttons);
 
         // When
-        int sum = day05.sumOfAllPossibleNumbers();
+        int sum = day05.sumOfAllPossibleNumbers(3);
 
         // Then
         assertThat(sum).isEqualTo(4268);
+    }
+
+    @Test
+    void part2() {
+        // Given
+        String buttons = "[9] [*9] [/2] [1->9] [oct] [bksp]";
+        Day05 day05 = new Day05(buttons);
+
+        // When
+        int sum = day05.sumOfAllPossibleNumbers(999);
+
+        // Then
+        assertThat(sum).isEqualTo(35332647);
     }
 
     public static Stream<Arguments> buttonTestCases() {
