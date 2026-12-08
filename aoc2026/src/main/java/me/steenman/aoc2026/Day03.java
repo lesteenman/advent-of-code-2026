@@ -1,5 +1,8 @@
 package me.steenman.aoc2026;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class Day03 {
 
     public static int solve(String map, boolean includeRotations) {
@@ -200,7 +203,7 @@ public class Day03 {
                 .........................................#...................................#...............................................................
                 ........#....#...........#.#.......#....#..............#......#........#...#...........#...#.................#................#..#........#..
                 """;
-        System.out.println(solve(input, true));
+        log.info("result: {}", solve(input, true));
     }
 
 }

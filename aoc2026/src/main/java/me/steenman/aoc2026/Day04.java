@@ -1,11 +1,14 @@
 package me.steenman.aoc2026;
 
+import lombok.extern.slf4j.Slf4j;
+
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
+@Slf4j
 public class Day04 {
 
     public int determineMinimumCost(List<String> input) {
@@ -19,26 +22,26 @@ public class Day04 {
         while (prefixLength < input.length()) {
             boolean matches = true;
             String prefix = input.substring(0, prefixLength);
-            System.out.printf("trying: %s%n", prefix);
+            log.debug("trying: {}", prefix);
 
             for (int i = prefixLength; i < input.length(); i++) {
                 char matchChar = input.charAt(i);
                 char prefixChar = prefix.charAt(i % prefixLength);
-                System.out.printf("\t%d - comparing %c to %c%n", i, matchChar, prefixChar);
+                log.debug("\t{} - comparing {} to {}", i, matchChar, prefixChar);
                 if (prefixChar == '?' && matchChar != '?') {
                     prefix = prefix.substring(0, i % prefixLength) + matchChar + prefix.substring(i % prefixLength + 1);
-                    System.out.printf("\t\tUpdated prefix to %s%n", prefix);
+                    log.debug("\t\tUpdated prefix to {}", prefix);
                 } else if (matchChar == '?' || matchChar == prefixChar) {
-                    System.out.printf("\t\tStill possible: %s at length %d%n", prefix, i);
+                    log.debug("\t\tStill possible: {} at length {}", prefix, i);
                 } else {
-                    System.out.printf("\t\tFailed at length %d%n", i);
+                    log.debug("\t\tFailed at length {}", i);
                     matches = false;
                     break;
                 }
             }
 
             if (matches) {
-                System.out.printf("Found prefix of length %s: %s%n", prefixLength, prefix);
+                log.debug("Found prefix of length {}: {}", prefixLength, prefix);
                 return prefixLength;
             }
 
@@ -69,7 +72,7 @@ public class Day04 {
         String combinedString = String.join("", strings);
         int result2 = day04.determineMinimumCost(combinedString);
 
-        System.out.println("part 1: " + result1);
-        System.out.println("part 2: " + result2);
+        log.info("part 1: {}", result1);
+        log.info("part 2: {}", result2);
     }
 }
