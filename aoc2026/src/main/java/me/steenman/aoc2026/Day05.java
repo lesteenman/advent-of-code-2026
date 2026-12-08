@@ -5,53 +5,47 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 @Slf4j
 public class Day05 {
 
     private static final int MAX_DISPLAY_LENGTH = 4;
 
-    private Set<Integer> possibleNumbers;
     private List<MicrowaveButton> buttonList;
 
     static void main() {
         final Day05 day05 = new Day05("[5] [*7] [*6] [1->9] [oct] [bksp] [9] [/2] [0->8]");
-        int sum = day05.sumOfAllPossibleNumbers(4);
-        log.info("Sum of all possible numbers: {}", sum);
+        log.info("Part 1 - sum of numbers reachable in at most 3 presses: {}", day05.sumOfAllPossibleNumbers(3));
+        log.info("Part 2 - sum of numbers reachable in any number of presses: {}", day05.sumOfAllPossibleNumbers(Integer.MAX_VALUE));
     }
 
     public Day05(String buttons) {
         buttonList = parseButtons(buttons);
-        possibleNumbers = new HashSet<>();
     }
 
     int sumOfAllPossibleNumbers(int maxNumberOfPresses) {
-        possibleNumbers.clear();
+        // Breadth-first: the first time a number is seen is always with the fewest presses,
+        // so it never needs revisiting.
+        Set<Integer> seen = new HashSet<>(Set.of(0));
+        List<Integer> candidates = List.of(0);
 
-        generatePossibleNumbers(0, maxNumberOfPresses, List.of());
+        for (int presses = 0; presses < maxNumberOfPresses && !candidates.isEmpty(); presses++) {
+            Set<Integer> nextCandidates = new HashSet<>();
+            for (int candidate : candidates) {
+                for (MicrowaveButton button : buttonList) {
+                    int newNumber = button.apply(candidate);
+                    if (String.valueOf(newNumber).length() > MAX_DISPLAY_LENGTH) continue;
 
-        return possibleNumbers.stream().mapToInt(Integer::intValue).sum();
-    }
-
-    private void generatePossibleNumbers(int i, int pressesRemaining, List<MicrowaveButton> buttonsPressed) {
-        if (pressesRemaining == 0) return;
-
-        for (MicrowaveButton button : buttonList) {
-            int newNumber = button.apply(i);
-            if (String.valueOf(newNumber).length() > MAX_DISPLAY_LENGTH) continue;
-
-            // We can skip; Since this number was already explored before.
-            if (possibleNumbers.contains(newNumber)) continue;
-            possibleNumbers.add(newNumber);
-
-            List<MicrowaveButton> newButtonsPressed = new ArrayList<>(buttonsPressed);
-            newButtonsPressed.add(button);
-
-            // log.debug("Generated unique number {} with {}", newNumber, newButtonsPressed.stream().map(MicrowaveButton::toString).collect(Collectors.joining(" ")));
-
-            generatePossibleNumbers(newNumber, pressesRemaining - 1, newButtonsPressed);
+                    // Only numbers never seen before join the next round; this also ends the search
+                    if (seen.add(newNumber)) {
+                        nextCandidates.add(newNumber);
+                    }
+                }
+            }
+            candidates = new ArrayList<>(nextCandidates);
         }
+
+        return seen.stream().mapToInt(Integer::intValue).sum();
     }
 
     private List<MicrowaveButton> parseButtons(String buttons) {
