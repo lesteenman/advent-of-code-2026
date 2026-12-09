@@ -14,7 +14,7 @@ import java.util.Map;
 public class Day01 {
 
     static void main(String[] args) {
-        log.info("result: {}", perform("real-input.txt", false));
+        log.info("result: {}", perform("real-grid.txt", false));
     }
 
     public static int perform(String filename, boolean mostCommon) {
@@ -35,16 +35,16 @@ public class Day01 {
         try {
             path = Path.of(ClassLoader.getSystemResource("day01/%s".formatted(filename)).toURI());
         } catch (URISyntaxException e) {
-            throw new RuntimeException("Could not read input file", e);
+            throw new RuntimeException("Could not read grid file", e);
         }
 //        Path path = Path.of("src/main/resources/day01/%s".formatted(filename));
-        log.debug("Reading input from {}", path.toAbsolutePath());
+        log.debug("Reading grid from {}", path.toAbsolutePath());
 
         List<String> strings;
         try {
             strings = Files.readAllLines(path);
         } catch (IOException e) {
-            throw new RuntimeException("could not read input file", e);
+            throw new RuntimeException("could not read grid file", e);
         }
 
         return strings.stream()

@@ -1,11 +1,8 @@
 package me.steenman.aoc2026;
 
 import lombok.extern.slf4j.Slf4j;
+import me.steenman.aoc2026.util.FileUtils;
 
-import java.io.IOException;
-import java.net.URISyntaxException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -31,7 +28,7 @@ public class Day06 {
             Matcher matcher = LIGHT_PATTERN.matcher(line);
             Map<String, Integer> groups = matcher.namedGroups();
             if (!matcher.matches()) {
-                throw new IllegalArgumentException("Invalid input line: " + line);
+                throw new IllegalArgumentException("Invalid grid line: " + line);
             }
             log.debug("{} parsed to {}, groupCount={}", line, groups, matcher.groupCount());
             int value = Integer.parseInt(matcher.group(1));
@@ -288,19 +285,7 @@ public class Day06 {
     }
 
     static void main() {
-        final Path path;
-        try {
-            path = Path.of(ClassLoader.getSystemResource("day06/input.txt").toURI());
-        } catch (URISyntaxException e) {
-            throw new RuntimeException("Could not read input file", e);
-        }
-
-        final String input;
-        try {
-            input = Files.readString(path);
-        } catch (IOException e) {
-            throw new RuntimeException("Coulud not read input file", e);
-        }
+        String input = FileUtils.readInputAsString("day06");
 
         final Day06 day06 = new Day06();
         day06.parse(input);
