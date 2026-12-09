@@ -8,13 +8,13 @@ class Day01Test {
 
     @Test
     void testDay1() {
-        int result = Day01.perform("demo-input.txt", true);
+        int result = Day01.perform("demo-grid.txt", true);
         assertThat(result).isEqualTo(186276);
     }
 
     @Test
     void testDay1LeastCommon() {
-        int result = Day01.perform("demo-input.txt", false);
+        int result = Day01.perform("demo-grid.txt", false);
         assertThat(result).isEqualTo(193050);
     }
 }

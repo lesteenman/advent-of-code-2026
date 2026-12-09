@@ -56,14 +56,14 @@ public class Day04 {
         try {
             path = Path.of(ClassLoader.getSystemResource("day04/input.txt").toURI());
         } catch (URISyntaxException e) {
-            throw new RuntimeException("Could not read input file", e);
+            throw new RuntimeException("Could not read grid file", e);
         }
 
         List<String> strings;
         try {
             strings = Files.readAllLines(path);
         } catch (IOException e) {
-            throw new RuntimeException("could not read input file", e);
+            throw new RuntimeException("could not read grid file", e);
         }
 
         Day04 day04 = new Day04();
