@@ -41,8 +41,7 @@ class Day07Test {
         Day07 day07 = Day07.from(instructions);
 
         // Then
-        assertThat(day07.findWithSimpleResolution(subject)).isEqualTo(expected);
-        assertThat(day07.findWithGausJordanElimination(subject)).isEqualTo(expected);
+        assertThat(day07.getCoordinates(subject)).isEqualTo(expected);
     }
 
     @Test
@@ -58,9 +57,9 @@ class Day07Test {
         Day07 day07 = Day07.from(instructions);
 
         // Then
-        assertThat(day07.findWithGausJordanElimination("A")).isEqualTo(new Coordinate(10, 20));
-        assertThat(day07.findWithGausJordanElimination("B")).isEqualTo(new Coordinate(18, 24));
-        assertThat(day07.findWithGausJordanElimination("C")).isEqualTo(new Coordinate(14, 22));
+        assertThat(day07.getCoordinates("A")).isEqualTo(new Coordinate(10, 20));
+        assertThat(day07.getCoordinates("B")).isEqualTo(new Coordinate(18, 24));
+        assertThat(day07.getCoordinates("C")).isEqualTo(new Coordinate(14, 22));
     }
 
      static Stream<Arguments> instructionFactory() {
