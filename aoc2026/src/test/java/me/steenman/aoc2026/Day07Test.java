@@ -1,6 +1,5 @@
 package me.steenman.aoc2026;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -12,15 +11,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class Day07Test {
 
-    private Day07 day07;
-
-    @BeforeEach
-    void setUp() {
-        day07 = new Day07();
+    static Stream<Arguments> exampleInstructions() {
+        return Stream.of(
+                Arguments.of("SHOVEL", new Coordinate(10185, 13797)),
+                Arguments.of("A", new Coordinate(10606, 13707)),
+                Arguments.of("C", new Coordinate(10410, 13777)),
+                Arguments.of("H", new Coordinate(10384, 13883))
+                );
     }
 
-    @Test
-    void exampleInstructions() {
+    @MethodSource
+    @ParameterizedTest
+    void exampleInstructions(String subject, Coordinate expected) {
         // Given
         String instructions = """
                 A is at 10606,13707
@@ -28,16 +30,37 @@ class Day07Test {
                 C is -91,+60 from D
                 E is at 10379,13888
                 G is +0,-0 from H
+                Z is +0,-0 from X
+                G is +5,-5 from E
                 SHOVEL is between F and C
                 F is at 9960,13817
                 D is between E and B
                 """;
 
         // When
-        Coordinate coordinate = day07.findShovel(instructions);
+        Day07 day07 = Day07.from(instructions);
 
         // Then
-        assertThat(coordinate).isEqualTo(new Coordinate(10185, 13797));
+        assertThat(day07.findWithSimpleResolution(subject)).isEqualTo(expected);
+        assertThat(day07.findWithGausJordanElimination(subject)).isEqualTo(expected);
+    }
+
+    @Test
+    void testUnclearInstructions() {
+        // Given
+        String instructions = """
+                A is at 10,20
+                B is +4,+2 from C
+                C is between A and B
+                """;
+
+        // When
+        Day07 day07 = Day07.from(instructions);
+
+        // Then
+        assertThat(day07.findWithGausJordanElimination("A")).isEqualTo(new Coordinate(10, 20));
+        assertThat(day07.findWithGausJordanElimination("B")).isEqualTo(new Coordinate(18, 24));
+        assertThat(day07.findWithGausJordanElimination("C")).isEqualTo(new Coordinate(14, 22));
     }
 
      static Stream<Arguments> instructionFactory() {
