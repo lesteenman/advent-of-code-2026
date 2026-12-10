@@ -52,7 +52,7 @@ class Day10Test {
         Day10 day10 = Day10.from(region);
 
         // When
-        long result = day10.getResult();
+        long result = day10.getResultWithDirectedCast();
 
         // Then
         assertThat(result).isEqualTo(expected);
@@ -92,9 +92,96 @@ class Day10Test {
         Day10 day10 = Day10.from(regions);
 
         // When
-        long result = day10.getResult();
+        long result = day10.getResultWithDirectedCast();
 
         // Then
         assertThat(result).isEqualTo(48384);
+    }
+
+    static Stream<Arguments> part2TestCases() {
+        return Stream.of(
+                Arguments.of("""
+                        ###################
+                        #@#...#@....#@....#
+                        #.#.#.#.###.#.#####
+                        #...#.#.#.#.#.#...#
+                        #.#####.#.#.#.#.#.#
+                        #....S#...#S#...#S#
+                        ###################
+                        """, 21),
+                Arguments.of("""
+                        #########################
+                        #@..#.#@....#@..#.#@....#
+                        #.###.#.#####.#.#.#####.#
+                        #.....#.#...#.#.#.#.#...#
+                        #####.#.#.###.###.#.#.###
+                        #....S#....S#....S#....S#
+                        #########################
+                        """, 16),
+                Arguments.of("""
+                        #########################
+                        #@..#...#@....#.#@......#
+                        #.#.#.#.#.#####.#.#.#####
+                        #.#...#.#.#.....#.#.....#
+                        #.#######.#.###.#.#####.#
+                        #...#...#.#...#.#.#...#.#
+                        #.#.#.###.###.#.#.###.#.#
+                        #.#....S#.....#S#...#..S#
+                        #########################
+                        """, 34)
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("part2TestCases")
+    void part2IndividualTestCases(String region, int expected) {
+        // Given
+        Day10 day10 = Day10.from(region);
+
+        // When
+        long result = day10.getResultWithBroadcast();
+
+        // Then
+        assertThat(result).isEqualTo(expected);
+    }
+
+    @Test
+    void part2CombinedTestCase() {
+        // Given
+        String regions = """
+                ###################
+                #@#...#@....#@....#
+                #.#.#.#.###.#.#####
+                #...#.#.#.#.#.#...#
+                #.#####.#.#.#.#.#.#
+                #....S#...#S#...#S#
+                ###################
+                
+                #########################
+                #@..#.#@....#@..#.#@....#
+                #.###.#.#####.#.#.#####.#
+                #.....#.#...#.#.#.#.#...#
+                #####.#.#.###.###.#.#.###
+                #....S#....S#....S#....S#
+                #########################
+                
+                #########################
+                #@..#...#@....#.#@......#
+                #.#.#.#.#.#####.#.#.#####
+                #.#...#.#.#.....#.#.....#
+                #.#######.#.###.#.#####.#
+                #...#...#.#...#.#.#...#.#
+                #.#.#.###.###.#.#.###.#.#
+                #.#....S#.....#S#...#..S#
+                #########################
+                """;
+
+        Day10 day10 = Day10.from(regions);
+
+        // When
+        long result = day10.getResultWithBroadcast();
+
+        // Then
+        assertThat(result).isEqualTo(21 * 16 * 34);
     }
 }
