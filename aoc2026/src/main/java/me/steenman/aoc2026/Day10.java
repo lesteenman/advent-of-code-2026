@@ -6,7 +6,6 @@ import me.steenman.aoc2026.model.Direction;
 import me.steenman.aoc2026.util.FileUtils;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Slf4j
 public class Day10 {
@@ -48,7 +47,7 @@ public class Day10 {
 
     public int solve(RobotMap map, MapState initialMapState) {
         Map<MapState, Integer> lowestCostMap = new HashMap<>();
-        PriorityQueue<MapState> priorityQueue = new PriorityQueue<>(Comparator.comparingInt(state -> estimateCost(state, map)));
+        PriorityQueue<MapState> priorityQueue = new PriorityQueue<>(Comparator.comparingInt(state -> state.estimatedCostRemaining));
         priorityQueue.add(initialMapState);
 
         int lowestCost = Integer.MAX_VALUE;
@@ -82,11 +81,10 @@ public class Day10 {
                 // Don't move a robot out of a shelter
                 if (map.isShelter(coordinate)) continue;
 
-                Set<Coordinate> visited = state.visited.get(i);
                 for (Direction direction : Direction.values()) {
                     Coordinate next = direction.next(coordinate);
-                    if (!visited.contains(next) && (map.isPath(next) || map.isShelter(next)) && !state.isOccupied(next)) {
-                        priorityQueue.add(state.moveRobot(i, direction));
+                    if (map.isPath(next) || map.isShelter(next) && !state.isOccupied(next)) {
+                        priorityQueue.add(state.moveRobot(map, i, direction));
                     }
                 }
             }
@@ -95,23 +93,23 @@ public class Day10 {
         return lowestCost;
     }
 
-    private int estimateCost(MapState state, RobotMap map) {
-        List<Coordinate> shelterLocations = map.shelters();
-
-        int cost = state.movesMade;
-        for (Coordinate robot : state.robots) {
-            int closestShelterDistance = Integer.MAX_VALUE;
-            for (Coordinate shelter : shelterLocations) {
-                closestShelterDistance = Math.min(closestShelterDistance, robot.distance(shelter));
-            }
-
-            // Let's give a small bonus for being in a shelter
-            // cost += closestShelterDistance == 0 ? -5 : closestShelterDistance;
-             cost += closestShelterDistance;
-        }
-
-        return cost;
-    }
+//    private int estimateCost(MapState state, RobotMap map) {
+//        List<Coordinate> shelterLocations = map.shelters();
+//
+//        int cost = state.movesMade;
+//        for (Coordinate robot : state.robots) {
+//            int closestShelterDistance = Integer.MAX_VALUE;
+//            for (Coordinate shelter : shelterLocations) {
+//                closestShelterDistance = Math.min(closestShelterDistance, robot.distance(shelter));
+//            }
+//
+//            // Let's give a small bonus for being in a shelter
+//            // cost += closestShelterDistance == 0 ? -5 : closestShelterDistance;
+//             cost += closestShelterDistance;
+//        }
+//
+//        return cost;
+//    }
 
     public static Day10 from(String regions) {
         List<RobotMap> maps = new ArrayList<>();
@@ -147,36 +145,57 @@ public class Day10 {
         return new Day10(mapStates, maps);
     }
 
-    private record MapState(List<Coordinate> robots, List<Set<Coordinate>> visited, int movesMade) {
-
+    private record MapState(List<Coordinate> robots, int movesMade, int estimatedCostRemaining) {
         public static MapState from(RobotMap map) {
-            List<Coordinate> robots = new ArrayList<>();
-            List<Set<Coordinate>> visited = new ArrayList<>();
-
-            map.startLocations().forEach(location -> {
-                robots.add(location);
-                visited.add(new HashSet<>());
-                visited.getLast().add(robots.getLast());
-            });
-
-            return new MapState(robots, visited, 0);
+            List<Coordinate> robots = new ArrayList<>(map.startLocations());
+            return new MapState(robots, 0, Integer.MAX_VALUE);
         }
 
-        public MapState moveRobot(int robotIndex, Direction direction) {
+        public MapState moveRobot(RobotMap map, int robotIndex, Direction direction) {
             Coordinate robot = robots.get(robotIndex);
             Coordinate nextLocation = direction.next(robot);
-
-            List<Set<Coordinate>> updatedVisited = visited.stream().map(HashSet::new).collect(Collectors.toList());
-            updatedVisited.get(robotIndex).add(robot);
 
             List<Coordinate> updatedRobots = new ArrayList<>(robots);
             updatedRobots.set(robotIndex, nextLocation);
 
-            return new MapState(updatedRobots, updatedVisited, movesMade + 1);
+            int newMovesMade = movesMade + 1;
+            int updatedCostEstimate = estimateCost(map, updatedRobots) + newMovesMade;
+            return new MapState(updatedRobots, newMovesMade, updatedCostEstimate);
+        }
+
+        private int estimateCost(RobotMap map, List<Coordinate> robots) {
+            List<Coordinate> shelterLocations = map.shelters();
+
+            int cost = 0;
+            for (Coordinate robot : robots) {
+                int closestShelterDistance = Integer.MAX_VALUE;
+                for (Coordinate shelter : shelterLocations) {
+                    closestShelterDistance = Math.min(closestShelterDistance, robot.distance(shelter));
+                }
+
+                // Let's give a small bonus for being in a shelter
+                // cost += closestShelterDistance == 0 ? -5 : closestShelterDistance;
+                cost += closestShelterDistance;
+            }
+
+            return cost;
         }
 
         public boolean isOccupied(Coordinate coordinate) {
             return robots.contains(coordinate);
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (o == null || getClass() != o.getClass()) return false;
+
+            MapState mapState = (MapState) o;
+            return robots.equals(mapState.robots);
+        }
+
+        @Override
+        public int hashCode() {
+            return robots.hashCode();
         }
     }
 
