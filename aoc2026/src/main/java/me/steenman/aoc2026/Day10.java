@@ -22,8 +22,12 @@ public class Day10 {
         String input = FileUtils.readInputAsString("day10");
 
         final Day10 day10 = Day10.from(input);
-        final long result = day10.getResult();
-        log.info("Result of the input map: {}", result);
+
+        long result = day10.getResultWithDirectedCast();
+        log.info("Result of the input map in singlecast mode: {}", result);
+
+        result = day10.getResultWithBroadcast();
+        log.info("Result of the input map in broadcast mode: {}", result);
     }
 
     private Day10(List<MapState> mapStates, List<RobotMap> maps) {
@@ -71,7 +75,7 @@ public class Day10 {
         return new Day10(mapStates, maps);
     }
 
-    public long getResult() {
+    public long getResultWithDirectedCast() {
         if (mapStates.size() != maps.size()) throw new IllegalStateException("Map states and maps must have the same size");
 
         long cost = 1;
@@ -80,6 +84,22 @@ public class Day10 {
             MapState mapState = mapStates.get(i);
             RobotMap map = maps.get(i);
             int mapCost = solve(map, mapState);
+            log.info("Solved map {} in {} moves", i, mapCost);
+            cost *= mapCost;
+        }
+
+        return cost;
+    }
+
+    public long getResultWithBroadcast() {
+        if (mapStates.size() != maps.size()) throw new IllegalStateException("Map states and maps must have the same size");
+
+        long cost = 1;
+
+        for (int i = 0; i < mapStates.size(); i++) {
+            MapState mapState = mapStates.get(i);
+            RobotMap map = maps.get(i);
+            int mapCost = solveBroadcast(map, mapState);
             log.info("Solved map {} in {} moves", i, mapCost);
             cost *= mapCost;
         }
@@ -113,7 +133,7 @@ public class Day10 {
 
                 for (Direction direction : Direction.values()) {
                     Coordinate next = direction.next(coordinate);
-                    if ((map.isPath(next) || map.isShelter(next)) && !state.isOccupied(next)) {
+                    if (map.isTraversable(next) && !state.isOccupied(next)) {
                         MapState candidate = state.moveRobot(map, i, direction);
                         MapStateKey candidateKey = MapStateKey.from(candidate);
                         Integer knownCandidateCost = lowestCostMap.get(candidateKey);
@@ -132,7 +152,44 @@ public class Day10 {
         return Integer.MAX_VALUE;
     }
 
-    private record MapState(List<Coordinate> robots, int movesMade, int estimatedCostRemaining) {
+    private int solveBroadcast(RobotMap map, MapState initialMapState) {
+        Map<MapStateKey, Integer> lowestCostMap = new HashMap<>();
+        PriorityQueue<MapState> priorityQueue = new PriorityQueue<>(
+                Comparator
+                        .comparingInt((MapState state) -> state.estimatedCostRemaining)
+                        .thenComparingInt(state -> -state.movesMade)
+        );
+        priorityQueue.add(initialMapState);
+
+        while (!priorityQueue.isEmpty()) {
+            MapState state = priorityQueue.poll();
+
+            // Check if we're done
+            if (state.robots.stream().allMatch(map::isShelter)) {
+                return state.movesMade;
+            }
+
+            // Generate next candidates
+            for (Direction direction : Direction.values()) {
+                MapState candidate = state.moveAllRobots(map, direction);
+                if (candidate.robots.equals(state.robots)) continue;
+
+                MapStateKey candidateKey = MapStateKey.from(candidate);
+                Integer knownCandidateCost = lowestCostMap.get(candidateKey);
+                if (knownCandidateCost != null && candidate.movesMade >= knownCandidateCost) {
+                    // Discard candidate
+                    continue;
+                }
+
+                lowestCostMap.put(candidateKey, candidate.movesMade);
+                priorityQueue.add(candidate);
+            }
+        }
+
+        return Integer.MAX_VALUE;
+    }
+
+    private record MapState(List<Coordinate> robots, int movesMade, int estimatedCostRemaining, List<Direction> broadcastHistory) {
         public static MapState from(RobotMap map) {
             List<Coordinate> robots = new ArrayList<>(map.startLocations());
 
@@ -141,7 +198,7 @@ public class Day10 {
                 costEstimate += map.tileEstimates.get(updatedRobot);
             }
 
-            return new MapState(robots, 0, costEstimate);
+            return new MapState(robots, 0, costEstimate, List.of());
         }
 
         public MapState moveRobot(RobotMap map, int robotIndex, Direction direction) {
@@ -157,7 +214,33 @@ public class Day10 {
                 costEstimate += map.tileEstimates.get(updatedRobot);
             }
 
-            return new MapState(updatedRobots, newMovesMade, costEstimate);
+            return new MapState(updatedRobots, newMovesMade, costEstimate, broadcastHistory);
+        }
+
+        public MapState moveAllRobots(RobotMap map, Direction direction) {
+            List<Coordinate> updatedRobots = new ArrayList<>(robots);
+
+            for (int i = 0; i < robots.size(); i++) {
+                Coordinate robot = robots.get(i);
+                Coordinate nextLocation = direction.next(robot);
+                if (map.isTraversable(nextLocation) && !isOccupied(nextLocation)) {
+                    updatedRobots.set(i, nextLocation);
+                } else {
+                    updatedRobots.set(i, robot);
+                }
+            }
+
+            int newMovesMade = movesMade + 1;
+            int highestIndividualCost = 0;
+            for (Coordinate updatedRobot : updatedRobots) {
+                highestIndividualCost = Math.max(highestIndividualCost, map.tileEstimates.get(updatedRobot));
+            }
+            int costEstimate = newMovesMade + highestIndividualCost;
+
+            List<Direction> broadcastHistory = new ArrayList<>(this.broadcastHistory);
+            broadcastHistory.add(direction);
+
+            return new MapState(updatedRobots, newMovesMade, costEstimate, broadcastHistory);
         }
 
         public boolean isOccupied(Coordinate coordinate) {
@@ -283,6 +366,10 @@ public class Day10 {
                 builder.append("\n");
             }
             return builder.toString();
+        }
+
+        public boolean isTraversable(Coordinate coordinate) {
+            return getCharacter(coordinate) != WALL;
         }
 
         public boolean isPath(Coordinate coordinate) {
