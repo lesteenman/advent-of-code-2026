@@ -1,5 +1,6 @@
 package me.steenman.aoc2026;
 
+import me.steenman.aoc2026.model.Coordinate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

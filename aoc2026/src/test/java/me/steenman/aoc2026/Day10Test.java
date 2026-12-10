@@ -1,0 +1,100 @@
+package me.steenman.aoc2026;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import java.util.stream.Stream;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class Day10Test {
+
+    static Stream<Arguments> part1TestCases() {
+        return Stream.of(
+                Arguments.of("""
+                        ###################
+                        #@#...#@....#@....#
+                        #.#.#.#.###.#.#####
+                        #...#.#.#.#.#.#...#
+                        #.#####.#.#.#.#.#.#
+                        #....S#...#S#...#S#
+                        ###################
+                        """, 28),
+                Arguments.of("""
+                        #########################
+                        #@..#.#@....#@..#.#@....#
+                        #.###.#.#####.#.#.#####.#
+                        #.....#.#...#.#.#.#.#...#
+                        #####.#.#.###.###.#.#.###
+                        #....S#....S#....S#....S#
+                        #########################
+                        """, 36),
+                Arguments.of("""
+                        #########################
+                        #@..#...#@....#.#@......#
+                        #.#.#.#.#.#####.#.#.#####
+                        #.#...#.#.#.....#.#.....#
+                        #.#######.#.###.#.#####.#
+                        #...#...#.#...#.#.#...#.#
+                        #.#.#.###.###.#.#.###.#.#
+                        #.#....S#.....#S#...#..S#
+                        #########################
+                        """, 48)
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("part1TestCases")
+    void part1IndividualTestCases(String region, int expected) {
+        // Given
+        Day10 day10 = Day10.from(region);
+
+        // When
+        int result = day10.getResult();
+
+        // Then
+        assertThat(result).isEqualTo(expected);
+    }
+
+    @Test
+    void part1CombinedTestCase() {
+        // Given
+        String regions = """
+                ###################
+                #@#...#@....#@....#
+                #.#.#.#.###.#.#####
+                #...#.#.#.#.#.#...#
+                #.#####.#.#.#.#.#.#
+                #....S#...#S#...#S#
+                ###################
+                
+                #########################
+                #@..#.#@....#@..#.#@....#
+                #.###.#.#####.#.#.#####.#
+                #.....#.#...#.#.#.#.#...#
+                #####.#.#.###.###.#.#.###
+                #....S#....S#....S#....S#
+                #########################
+                
+                #########################
+                #@..#...#@....#.#@......#
+                #.#.#.#.#.#####.#.#.#####
+                #.#...#.#.#.....#.#.....#
+                #.#######.#.###.#.#####.#
+                #...#...#.#...#.#.#...#.#
+                #.#.#.###.###.#.#.###.#.#
+                #.#....S#.....#S#...#..S#
+                #########################
+                """;
+
+        Day10 day10 = Day10.from(regions);
+
+        // When
+        int result = day10.getResult();
+
+        // Then
+        assertThat(result).isEqualTo(48384);
+    }
+}

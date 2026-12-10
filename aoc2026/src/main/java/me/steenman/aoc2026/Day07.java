@@ -1,6 +1,7 @@
 package me.steenman.aoc2026;
 
 import lombok.extern.slf4j.Slf4j;
+import me.steenman.aoc2026.model.Coordinate;
 import me.steenman.aoc2026.util.FileUtils;
 
 import java.math.BigDecimal;
