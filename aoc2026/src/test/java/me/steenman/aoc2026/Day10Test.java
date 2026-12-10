@@ -52,7 +52,7 @@ class Day10Test {
         Day10 day10 = Day10.from(region);
 
         // When
-        int result = day10.getResult();
+        long result = day10.getResult();
 
         // Then
         assertThat(result).isEqualTo(expected);
@@ -92,7 +92,7 @@ class Day10Test {
         Day10 day10 = Day10.from(regions);
 
         // When
-        int result = day10.getResult();
+        long result = day10.getResult();
 
         // Then
         assertThat(result).isEqualTo(48384);
