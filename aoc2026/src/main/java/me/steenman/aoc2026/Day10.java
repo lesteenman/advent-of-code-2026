@@ -22,7 +22,7 @@ public class Day10 {
         String input = FileUtils.readInputAsString("day10");
 
         final Day10 day10 = Day10.from(input);
-        final int result = day10.getResult();
+        final long result = day10.getResult();
         log.info("Result of the input map: {}", result);
     }
 
@@ -30,86 +30,6 @@ public class Day10 {
         this.mapStates = mapStates;
         this.maps = maps;
     }
-
-    public int getResult() {
-        if (mapStates.size() != maps.size()) throw new IllegalStateException("Map states and maps must have the same size");
-
-        int cost = 1;
-
-        for (int i = 0; i < mapStates.size(); i++) {
-            MapState mapState = mapStates.get(i);
-            RobotMap map = maps.get(i);
-            cost *= solve(map, mapState);
-        }
-
-        return cost;
-    }
-
-    public int solve(RobotMap map, MapState initialMapState) {
-        Map<MapState, Integer> lowestCostMap = new HashMap<>();
-        PriorityQueue<MapState> priorityQueue = new PriorityQueue<>(Comparator.comparingInt(state -> state.estimatedCostRemaining));
-        priorityQueue.add(initialMapState);
-
-        int lowestCost = Integer.MAX_VALUE;
-
-        while (!priorityQueue.isEmpty()) {
-            MapState state = priorityQueue.poll();
-
-            // log.info("made: {}, estimate: {}, map:\n{}", state.movesMade, estimateCost(state, map), map.print(state.robots));
-
-            if (state.movesMade > lowestCost
-                    || (lowestCostMap.containsKey(state) && state.movesMade >= lowestCostMap.get(state))) {
-                // Discard candidate
-                continue;
-            }
-
-            // Update cost map
-            if (!lowestCostMap.containsKey(state) || state.movesMade < lowestCostMap.get(state)) {
-                lowestCostMap.put(state, state.movesMade);
-            }
-
-            // Check if we're done
-            if (state.robots.stream().allMatch(map::isShelter)) {
-                lowestCost = state.movesMade;
-                continue;
-            }
-
-            // Generate next candidates
-            for (int i = 0; i < state.robots.size(); i++) {
-                Coordinate coordinate = state.robots.get(i);
-
-                // Don't move a robot out of a shelter
-                if (map.isShelter(coordinate)) continue;
-
-                for (Direction direction : Direction.values()) {
-                    Coordinate next = direction.next(coordinate);
-                    if (map.isPath(next) || map.isShelter(next) && !state.isOccupied(next)) {
-                        priorityQueue.add(state.moveRobot(map, i, direction));
-                    }
-                }
-            }
-        }
-
-        return lowestCost;
-    }
-
-//    private int estimateCost(MapState state, RobotMap map) {
-//        List<Coordinate> shelterLocations = map.shelters();
-//
-//        int cost = state.movesMade;
-//        for (Coordinate robot : state.robots) {
-//            int closestShelterDistance = Integer.MAX_VALUE;
-//            for (Coordinate shelter : shelterLocations) {
-//                closestShelterDistance = Math.min(closestShelterDistance, robot.distance(shelter));
-//            }
-//
-//            // Let's give a small bonus for being in a shelter
-//            // cost += closestShelterDistance == 0 ? -5 : closestShelterDistance;
-//             cost += closestShelterDistance;
-//        }
-//
-//        return cost;
-//    }
 
     public static Day10 from(String regions) {
         List<RobotMap> maps = new ArrayList<>();
@@ -142,13 +62,86 @@ public class Day10 {
             mapStates.add(MapState.from(robotMap));
         }
 
+        if (log.isDebugEnabled()) {
+            for (RobotMap map : maps) {
+                log.debug("Map cost: \n{}", map.printCostEstimates());
+            }
+        }
+
         return new Day10(mapStates, maps);
+    }
+
+    public long getResult() {
+        if (mapStates.size() != maps.size()) throw new IllegalStateException("Map states and maps must have the same size");
+
+        long cost = 1;
+
+        for (int i = 0; i < mapStates.size(); i++) {
+            MapState mapState = mapStates.get(i);
+            RobotMap map = maps.get(i);
+            int mapCost = solve(map, mapState);
+            log.info("Solved map {} in {} moves", i, mapCost);
+            cost *= mapCost;
+        }
+
+        return cost;
+    }
+
+    private int solve(RobotMap map, MapState initialMapState) {
+        Map<MapStateKey, Integer> lowestCostMap = new HashMap<>();
+        PriorityQueue<MapState> priorityQueue = new PriorityQueue<>(
+                Comparator
+                        .comparingInt((MapState state) -> state.estimatedCostRemaining)
+                        .thenComparingInt(state -> -state.movesMade)
+        );
+        priorityQueue.add(initialMapState);
+
+        while (!priorityQueue.isEmpty()) {
+            MapState state = priorityQueue.poll();
+
+            // Check if we're done
+            if (state.robots.stream().allMatch(map::isShelter)) {
+                return state.movesMade;
+            }
+
+            // Generate next candidates
+            for (int i = 0; i < state.robots.size(); i++) {
+                Coordinate coordinate = state.robots.get(i);
+
+                // Don't move a robot out of a shelter
+                if (map.isShelter(coordinate)) continue;
+
+                for (Direction direction : Direction.values()) {
+                    Coordinate next = direction.next(coordinate);
+                    if ((map.isPath(next) || map.isShelter(next)) && !state.isOccupied(next)) {
+                        MapState candidate = state.moveRobot(map, i, direction);
+                        MapStateKey candidateKey = MapStateKey.from(candidate);
+                        Integer knownCandidateCost = lowestCostMap.get(candidateKey);
+                        if (knownCandidateCost != null && candidate.movesMade >= knownCandidateCost) {
+                            // Discard candidate
+                            continue;
+                        }
+
+                        lowestCostMap.put(candidateKey, candidate.movesMade);
+                        priorityQueue.add(candidate);
+                    }
+                }
+            }
+        }
+
+        return Integer.MAX_VALUE;
     }
 
     private record MapState(List<Coordinate> robots, int movesMade, int estimatedCostRemaining) {
         public static MapState from(RobotMap map) {
             List<Coordinate> robots = new ArrayList<>(map.startLocations());
-            return new MapState(robots, 0, Integer.MAX_VALUE);
+
+            int costEstimate = 0;
+            for (Coordinate updatedRobot : robots) {
+                costEstimate += map.tileEstimates.get(updatedRobot);
+            }
+
+            return new MapState(robots, 0, costEstimate);
         }
 
         public MapState moveRobot(RobotMap map, int robotIndex, Direction direction) {
@@ -159,47 +152,39 @@ public class Day10 {
             updatedRobots.set(robotIndex, nextLocation);
 
             int newMovesMade = movesMade + 1;
-            int updatedCostEstimate = estimateCost(map, updatedRobots) + newMovesMade;
-            return new MapState(updatedRobots, newMovesMade, updatedCostEstimate);
-        }
-
-        private int estimateCost(RobotMap map, List<Coordinate> robots) {
-            List<Coordinate> shelterLocations = map.shelters();
-
-            int cost = 0;
-            for (Coordinate robot : robots) {
-                int closestShelterDistance = Integer.MAX_VALUE;
-                for (Coordinate shelter : shelterLocations) {
-                    closestShelterDistance = Math.min(closestShelterDistance, robot.distance(shelter));
-                }
-
-                // Let's give a small bonus for being in a shelter
-                // cost += closestShelterDistance == 0 ? -5 : closestShelterDistance;
-                cost += closestShelterDistance;
+            int costEstimate = newMovesMade;
+            for (Coordinate updatedRobot : updatedRobots) {
+                costEstimate += map.tileEstimates.get(updatedRobot);
             }
 
-            return cost;
+            return new MapState(updatedRobots, newMovesMade, costEstimate);
         }
 
         public boolean isOccupied(Coordinate coordinate) {
             return robots.contains(coordinate);
         }
+    }
 
-        @Override
-        public boolean equals(Object o) {
-            if (o == null || getClass() != o.getClass()) return false;
-
-            MapState mapState = (MapState) o;
-            return robots.equals(mapState.robots);
+    private record MapStateKey(List<Coordinate> robots) {
+        public MapStateKey {
+            robots = robots.stream()
+                    .sorted(Coordinate::compareTo)
+                    .toList();
         }
 
-        @Override
-        public int hashCode() {
-            return robots.hashCode();
+        public static MapStateKey from(MapState state) {
+            return new MapStateKey(state.robots());
         }
     }
 
-    private record RobotMap(List<Character> map, int mapWidth, int mapHeight, List<Coordinate> shelters, List<Coordinate> startLocations) {
+    private record RobotMap(
+            List<Character> map,
+            int mapWidth,
+            int mapHeight,
+            List<Coordinate> shelters,
+            List<Coordinate> startLocations,
+            Map<Coordinate, Integer> tileEstimates
+    ) {
         public static RobotMap from(int mapWidth, String input) {
             String trimmed = input.trim().replaceAll("\\s", "");
             List<Character> map = trimmed.chars().mapToObj(c -> (char) c).toList();
@@ -216,7 +201,39 @@ public class Day10 {
                 }
             }
 
-            return new RobotMap(map, mapWidth, trimmed.length() / mapWidth, shelters, startLocations);
+            Map<Coordinate, Integer> tileEstimates = new HashMap<>(map.size());
+
+            int tileCost = 0;
+            Set<Coordinate> nextSet = new HashSet<>();
+            Queue<Coordinate> queue = new ArrayDeque<>(shelters);
+            while (true) {
+                while (!queue.isEmpty()) {
+                    Coordinate tile = queue.poll();
+                    tileEstimates.put(tile, tileCost);
+
+                    for (Direction direction : Direction.values()) {
+                        Coordinate next = direction.next(tile);
+                        char nextTile = map.get(next.x() + next.y() * mapWidth);
+                        if (nextTile == WALL || tileEstimates.containsKey(next)) continue;
+                        nextSet.add(next);
+                    }
+                }
+
+                if (nextSet.isEmpty()) break;
+
+                queue.addAll(nextSet);
+                nextSet.clear();
+                tileCost += 1;
+            }
+
+            return new RobotMap(
+                    map,
+                    mapWidth,
+                    trimmed.length() / mapWidth,
+                    shelters,
+                    startLocations,
+                    tileEstimates
+            );
         }
 
         public String toString() {
@@ -234,6 +251,34 @@ public class Day10 {
                         c = PATH;
                     }
                     builder.append(c);
+                }
+                builder.append("\n");
+            }
+            return builder.toString();
+        }
+
+        public String printCostEstimates() {
+            StringBuilder builder = new StringBuilder();
+            for (int y = 0; y < mapHeight; y++) {
+                for (int x = 0; x < mapWidth; x++) {
+                    Coordinate coordinate = new Coordinate(x, y);
+
+                    char c = map.get(x + y * mapWidth);
+                    if (tileEstimates.containsKey(coordinate) && c == WALL) {
+                        throw new IllegalStateException("Tile estimate for wall at " + coordinate);
+                    }
+
+                    if (c == WALL) {
+                        builder.append(" ").append(WALL).append(WALL).append(" ");
+                    } else if (c == SHELTER) {
+                        builder.append(' ').append(SHELTER).append(SHELTER).append(' ');
+                    } else {
+                        Integer cost = tileEstimates.get(coordinate);
+                        if (cost > 999) throw new IllegalStateException("Tile estimate for coordinate " + coordinate + " is too high: " + cost);
+                        else if (cost > 99) builder.append(" ").append(cost);
+                        else if (cost > 9) builder.append(" ").append(cost).append(" ");
+                        else builder.append("  ").append(cost).append(" ");
+                    }
                 }
                 builder.append("\n");
             }

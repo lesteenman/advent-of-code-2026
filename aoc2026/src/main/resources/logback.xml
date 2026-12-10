@@ -6,7 +6,7 @@
     </appender>
 
     <!-- Set to DEBUG to see the detailed trace output of the solutions -->
-    <logger name="me.steenman.aoc2026" level="INFO"/>
+    <logger name="me.steenman.aoc2026" level="${aoc.log.level:-INFO}"/>
 
     <root level="WARN">
         <appender-ref ref="CONSOLE"/>
