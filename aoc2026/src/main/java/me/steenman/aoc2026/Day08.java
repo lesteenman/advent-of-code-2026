@@ -78,7 +78,7 @@ public class Day08 {
                     char charAtPointer = currentState.charAt(activePointer);
                     passwordBuilder.append(charAtPointer);
                     if (passwordBuilder.length() >= requiredLength) {
-                        log.info("Found the password after {} steps and {} actual generations", step, generationRound);
+                        log.info("Found the password after {} steps and {} actual generations. Final state length: {}", step, generationRound, currentState.length());
                         return passwordBuilder.toString();
                     }
                 }

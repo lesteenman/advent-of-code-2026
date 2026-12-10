@@ -2,6 +2,8 @@ package me.steenman.aoc2026;
 
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import me.steenman.aoc2026.model.Coordinate;
+import me.steenman.aoc2026.model.Direction;
 import me.steenman.aoc2026.util.FileUtils;
 import org.jspecify.annotations.Nullable;
 
@@ -33,24 +35,6 @@ public class Day09 {
         UNSOLVED,
         INVALID,
         SOLVED
-    }
-
-    private enum Direction {
-        UP(0, -1), DOWN(0, 1), LEFT(-1, 0), RIGHT(1, 0);
-
-        final int dx, dy;
-
-        Direction(int dx, int dy) { this.dx = dx; this.dy = dy; }
-
-        Direction opposite() {
-            return switch (this) {
-                case UP -> DOWN; case DOWN -> UP; case LEFT -> RIGHT; case RIGHT -> LEFT;
-            };
-        }
-
-        Coordinate next(Coordinate coordinate) {
-            return new Coordinate(coordinate.x() + dx, coordinate.y() + dy);
-        }
     }
 
     public record Outcome(long printTime, String printedTrace) {
