@@ -1,6 +1,7 @@
 package me.steenman.aoc.y2026;
 
 import lombok.extern.slf4j.Slf4j;
+import me.steenman.aoc.util.FileUtils;
 
 import java.util.*;
 import java.util.regex.Matcher;
@@ -14,7 +15,7 @@ public class Day05 {
     private List<MicrowaveButton> buttonList;
 
     static void main() {
-        final Day05 day05 = new Day05("PUZZLE_INPUT_REMOVED");
+        final Day05 day05 = new Day05(FileUtils.readInput(2026, 5).trim());
         log.info("Part 1 - sum of numbers reachable in at most 3 presses: {}", day05.sumOfAllPossibleNumbers(3));
         log.info("Part 2 - sum of numbers reachable in any number of presses: {}", day05.sumOfAllPossibleNumbers(Integer.MAX_VALUE));
     }

@@ -1,6 +1,7 @@
 package me.steenman.aoc.y2026;
 
 import me.steenman.aoc.model.Coordinate;
+import me.steenman.aoc.util.FileUtils;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -11,6 +12,10 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class Day07Test {
+
+    private static String sample(String name) {
+        return FileUtils.readResource(2026, 7, name);
+    }
 
     static Stream<Arguments> exampleInstructions() {
         return Stream.of(
@@ -25,18 +30,7 @@ class Day07Test {
     @ParameterizedTest
     void exampleInstructions(String subject, Coordinate expected) {
         // Given
-        String instructions = """
-                A is at 10606,13707
-                B is +17,-161 from A
-                C is -91,+60 from D
-                E is at 10379,13888
-                G is +0,-0 from H
-                Z is +0,-0 from X
-                G is +5,-5 from E
-                SHOVEL is between F and C
-                F is at 9960,13817
-                D is between E and B
-                """;
+        String instructions = sample("example.txt");
 
         // When
         Day07 day07 = Day07.from(instructions);
@@ -48,11 +42,7 @@ class Day07Test {
     @Test
     void testUnclearInstructions() {
         // Given
-        String instructions = """
-                A is at 10,20
-                B is +4,+2 from C
-                C is between A and B
-                """;
+        String instructions = sample("unclear-instructions.txt");
 
         // When
         Day07 day07 = Day07.from(instructions);

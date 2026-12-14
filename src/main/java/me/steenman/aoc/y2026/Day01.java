@@ -28,7 +28,7 @@ public class Day01 {
     }
 
     private static List<Integer> parseFile(String filename) {
-        return FileUtils.readFileAsString("2026/day01", filename).lines()
+        return FileUtils.readResource(2026, 1, filename).lines()
                 .map(Integer::parseInt)
                 .toList();
     }

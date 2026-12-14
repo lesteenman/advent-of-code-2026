@@ -26,7 +26,7 @@ public class Day11 {
     private long currentlyFoundLocationIds;
 
     static void main() {
-        String instructions = FileUtils.readInputAsString("2026/day11");
+        String instructions = FileUtils.readInput(2026, 11);
 
         Day11 day11 = new Day11();
 

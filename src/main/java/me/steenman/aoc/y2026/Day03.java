@@ -1,6 +1,7 @@
 package me.steenman.aoc.y2026;
 
 import lombok.extern.slf4j.Slf4j;
+import me.steenman.aoc.util.FileUtils;
 
 @Slf4j
 public class Day03 {
@@ -60,8 +61,7 @@ public class Day03 {
     }
 
     static void main() {
-        String input = """
-                """;
+        String input = FileUtils.readInput(2026, 3);
         log.info("result: {}", solve(input, true));
     }
 

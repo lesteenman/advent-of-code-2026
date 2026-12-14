@@ -24,7 +24,7 @@ public class Day12 {
     private static final char PATH = '.';
 
     static void main() {
-        String input = FileUtils.readInputAsString("2026/day12");
+        String input = FileUtils.readInput(2026, 12);
 
         Day12 day12 = Day12.fromInput(input);
         long steps = day12.getFewestStepsToTraverse(9, 'T');

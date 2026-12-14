@@ -1,74 +1,20 @@
 package me.steenman.aoc.y2026;
 
+import me.steenman.aoc.util.FileUtils;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class Day12Test {
 
+    private static String sample(String name) {
+        return FileUtils.readResource(2026, 12, name);
+    }
+
     @Test
     void testPart1NoRecursiveExpansion() {
         // Given
-        String testInput = """
-                Room "T":
-                
-                92tt9
-                2929t
-                TTt2T
-                ttt29
-                99t9t
-                
-                ##.##
-                ##..#
-                ..#..
-                #...#
-                ##.##
-                
-                
-                Room "t":
-                
-                t9tt9
-                9t2tt
-                t9t9t
-                tt22t
-                9tt29
-                
-                ##.##
-                ##..#
-                ..#..
-                #..##
-                ##.##
-                
-                
-                Room "9":
-                
-                92229
-                ttt9t
-                t2ttt
-                t9t29
-                9tt9t
-                
-                ##.##
-                ###.#
-                ..#..
-                #.###
-                ##.##
-                
-                
-                Room "2":
-                
-                92299
-                222t2
-                222t2
-                9t222
-                29229
-                
-                ##.##
-                #..##
-                ..#..
-                ##..#
-                ##.##
-                """;
+        String testInput = sample("example.txt");
         final Day12 day12 = Day12.fromInput(testInput);
 
         // When
@@ -81,66 +27,7 @@ class Day12Test {
     @Test
     void testPart1Mundane() {
         // Given
-        String testInput = """
-                Room "T":
-                
-                92tt9
-                2929t
-                TTt2T
-                ttt29
-                99t9t
-                
-                ##.##
-                ##..#
-                ..#..
-                #...#
-                ##.##
-                
-                
-                Room "t":
-                
-                t9tt9
-                9t2tt
-                t9t9t
-                tt22t
-                9tt29
-                
-                ##.##
-                ##..#
-                ..#..
-                #..##
-                ##.##
-                
-                
-                Room "9":
-                
-                92229
-                ttt9t
-                t2ttt
-                t9t29
-                9tt9t
-                
-                ##.##
-                ###.#
-                ..#..
-                #.###
-                ##.##
-                
-                
-                Room "2":
-                
-                92299
-                222t2
-                222t2
-                9t222
-                29229
-                
-                ##.##
-                #..##
-                ..#..
-                ##..#
-                ##.##
-                """;
+        String testInput = sample("example.txt");
         final Day12 day12 = Day12.fromInput(testInput);
 
         // When
@@ -153,66 +40,7 @@ class Day12Test {
     @Test
     void testPart1Recursive() {
         // Given
-        String testInput = """
-                Room "T":
-                
-                92tt9
-                2929t
-                TTt2T
-                ttt29
-                99t9t
-                
-                ##.##
-                ##..#
-                ..#..
-                #...#
-                ##.##
-                
-                
-                Room "t":
-                
-                t9tt9
-                9t2tt
-                t9t9t
-                tt22t
-                9tt29
-                
-                ##.##
-                ##..#
-                ..#..
-                #..##
-                ##.##
-                
-                
-                Room "9":
-                
-                92229
-                ttt9t
-                t2ttt
-                t9t29
-                9tt9t
-                
-                ##.##
-                ###.#
-                ..#..
-                #.###
-                ##.##
-                
-                
-                Room "2":
-                
-                92299
-                222t2
-                222t2
-                9t222
-                29229
-                
-                ##.##
-                #..##
-                ..#..
-                ##..#
-                ##.##
-                """;
+        String testInput = sample("example.txt");
         final Day12 day12 = Day12.fromInput(testInput);
 
         // When

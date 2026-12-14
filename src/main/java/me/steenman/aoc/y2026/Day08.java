@@ -1,17 +1,25 @@
 package me.steenman.aoc.y2026;
 
 import lombok.extern.slf4j.Slf4j;
+import me.steenman.aoc.util.FileUtils;
+
+import java.util.List;
 
 @Slf4j
 public class Day08 {
 
     static void main() {
+        // input.txt holds two lines: the seed, then the password start position
+        List<String> input = FileUtils.readInput(2026, 8).lines().toList();
+        String seed = input.get(0).trim();
+        long passwordStart = Long.parseLong(input.get(1).trim());
+
         Day08 day08 = new Day08();
 
-        String step1Password = day08.getPassword("PUZZLE_INPUT_REMOVED", 0, 16);
+        String step1Password = day08.getPassword(seed, passwordStart, 16);
         log.info("Step 1 password: {}", step1Password);
 
-        String step2Password = day08.getPassword("PUZZLE_INPUT_REMOVED", 100000000000000L + 0, 16);
+        String step2Password = day08.getPassword(seed, 100000000000000L + passwordStart, 16);
         log.info("Step 2 password: {}", step2Password);
     }
 

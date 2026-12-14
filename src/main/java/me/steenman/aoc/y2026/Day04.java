@@ -1,11 +1,8 @@
 package me.steenman.aoc.y2026;
 
 import lombok.extern.slf4j.Slf4j;
+import me.steenman.aoc.util.FileUtils;
 
-import java.io.IOException;
-import java.net.URISyntaxException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 
 @Slf4j
@@ -52,19 +49,7 @@ public class Day04 {
     }
 
     static void main() {
-        Path path;
-        try {
-            path = Path.of(ClassLoader.getSystemResource("2026/day04/input.txt").toURI());
-        } catch (URISyntaxException e) {
-            throw new RuntimeException("Could not read grid file", e);
-        }
-
-        List<String> strings;
-        try {
-            strings = Files.readAllLines(path);
-        } catch (IOException e) {
-            throw new RuntimeException("could not read grid file", e);
-        }
+        List<String> strings = FileUtils.readInput(2026, 4).lines().toList();
 
         Day04 day04 = new Day04();
         int result1 = day04.determineMinimumCost(strings);

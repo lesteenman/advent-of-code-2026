@@ -1,13 +1,20 @@
 package me.steenman.aoc.y2026;
 
+import me.steenman.aoc.util.FileUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class Day11Test {
+
+    private static String sample(String name) {
+        return FileUtils.readResource(2026, 11, name);
+    }
 
     private Day11 day11;
 
@@ -19,20 +26,7 @@ class Day11Test {
     @Test
     void exampleCasePart1() {
         // Given
-        String instructions = """
-                acc = acc + 48 if acc < 460
-                acc = 1538 - acc
-                acc = 2109 - acc if acc > 1055
-                acc = acc + 513
-                acc = acc + -8 if acc > 1554
-                acc = 3937 - acc
-                acc = 4773 - acc if acc > 2385
-                acc = acc + 1 if acc > 2380
-                acc = 4765 - acc if acc < 2382
-                acc = acc + -1 if acc < 2384
-                acc = 4769 - acc if acc < 2385
-                acc = acc + -359
-                """;
+        String instructions = sample("example.txt");
 
         // When
         long locationId = day11.resolveLocationId(instructions, 2026);
@@ -44,20 +38,7 @@ class Day11Test {
     @Test
     void exampleCasePart2BfsWithRanges() {
         // Given
-        String instructions = """
-                acc = acc + 48 if acc < 460
-                acc = 1538 - acc
-                acc = 2109 - acc if acc > 1055
-                acc = acc + 513
-                acc = acc + -8 if acc > 1554
-                acc = 3937 - acc
-                acc = 4773 - acc if acc > 2385
-                acc = acc + 1 if acc > 2380
-                acc = 4765 - acc if acc < 2382
-                acc = acc + -1 if acc < 2384
-                acc = 4769 - acc if acc < 2385
-                acc = acc + -359
-                """;
+        String instructions = sample("example.txt");
 
         // When
         long possibleLocationIdCount = day11.countPossibleLocationIdsBfsRangeAlgorithm(instructions, 2026);
@@ -73,20 +54,7 @@ class Day11Test {
     @Test
     void exampleCasePart2DfsCount() {
         // Given
-        String instructions = """
-                acc = acc + 48 if acc < 460
-                acc = 1538 - acc
-                acc = 2109 - acc if acc > 1055
-                acc = acc + 513
-                acc = acc + -8 if acc > 1554
-                acc = 3937 - acc
-                acc = 4773 - acc if acc > 2385
-                acc = acc + 1 if acc > 2380
-                acc = 4765 - acc if acc < 2382
-                acc = acc + -1 if acc < 2384
-                acc = 4769 - acc if acc < 2385
-                acc = acc + -359
-                """;
+        String instructions = sample("example.txt");
 
         // When
         long possibleLocationIdCount = day11.countPossibleLocationIdsDfsAlgorithm(instructions, 2026);
@@ -102,20 +70,7 @@ class Day11Test {
     @Test
     void exampleCasePart2NaiveApproach() {
         // Given
-        String instructions = """
-                acc = acc + 48 if acc < 460
-                acc = 1538 - acc
-                acc = 2109 - acc if acc > 1055
-                acc = acc + 513
-                acc = acc + -8 if acc > 1554
-                acc = 3937 - acc
-                acc = 4773 - acc if acc > 2385
-                acc = acc + 1 if acc > 2380
-                acc = 4765 - acc if acc < 2382
-                acc = acc + -1 if acc < 2384
-                acc = 4769 - acc if acc < 2385
-                acc = acc + -359
-                """;
+        String instructions = sample("example.txt");
 
         // When
         Set<Long> locationId = day11.resolvePossibleLocationIds(instructions, 2026);
@@ -131,8 +86,10 @@ class Day11Test {
     @Test
     void performanceTestLongerInput() {
         // Given
-        String instructions = """
-                """;
+        // Uses the last 96 instructions of your own puzzle input, so it only runs when that input is present.
+        assumeTrue(FileUtils.hasInput(2026, 11), "needs your Day 11 puzzle input in src/main/resources/2026/day11/input.txt");
+        List<String> lines = FileUtils.readInput(2026, 11).lines().toList();
+        String instructions = String.join("\n", lines.subList(lines.size() - 96, lines.size())) + "\n";
 
         // When
         long possibleLocationIdCount = day11.countPossibleLocationIdsDfsAlgorithm(instructions, 2026);

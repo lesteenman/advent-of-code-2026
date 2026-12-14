@@ -1,6 +1,7 @@
 package me.steenman.aoc.y2026;
 
 import lombok.extern.slf4j.Slf4j;
+import me.steenman.aoc.util.FileUtils;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -12,7 +13,7 @@ public class Day02 {
     private static final String OPTIMIZER = "rvbgyo";
 
     static void main() {
-        log.info("result: {}", new Day02().performMaximizedProgram("PUZZLE_INPUT_REMOVED"));
+        log.info("result: {}", new Day02().performMaximizedProgram(FileUtils.readInput(2026, 2).trim()));
     }
 
     public int performMaximizedProgram(String originalProgram) {

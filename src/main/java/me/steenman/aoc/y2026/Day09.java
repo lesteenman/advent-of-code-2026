@@ -650,7 +650,7 @@ public class Day09 {
     }
 
     static void main() {
-        final String input = FileUtils.readInputAsString("2026/day09");
+        final String input = FileUtils.readInput(2026, 9);
         log.info("Input: {}", input);
         Day09 day09 = new Day09();
         Outcome outcome = day09.solvePartial(input);

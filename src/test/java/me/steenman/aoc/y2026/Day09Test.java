@@ -1,6 +1,7 @@
 package me.steenman.aoc.y2026;
 
 import me.steenman.aoc.model.Coordinate;
+import me.steenman.aoc.util.FileUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -15,6 +16,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class Day09Test {
 
+    private static String sample(String name) {
+        return FileUtils.readResource(2026, 9, name);
+    }
+
     private Day09 day09;
 
     @BeforeEach
@@ -25,14 +30,7 @@ class Day09Test {
     @Test
     void gridTest() {
         // Given
-        Day09.Grid grid = Day09.Grid.from("""
-                        ...#..
-                        ......
-                        F...F.
-                        L..7..
-                        ......
-                        ...#..
-                """);
+        Day09.Grid grid = Day09.Grid.from(sample("grid-test.txt"));
 
         // When/then
         assertThat(grid.getWidth()).isEqualTo(6);
@@ -77,111 +75,31 @@ class Day09Test {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"""
-            F-7#F7
-            L7|FJ|
-            FJLJFJ
-            L7F7L7
-            FJ|L7|
-            L-J#LJ
-            """, """
-            F-7
-            |#|
-            L-J
-            """
-    })
-    void fullyConnectedGridTest(String input) {
-        Day09.Grid grid = Day09.Grid.from(input);
+    @ValueSource(strings = {"solved-6x6.txt", "solved-3x3.txt"})
+    void fullyConnectedGridTest(String sampleName) {
+        Day09.Grid grid = Day09.Grid.from(sample(sampleName));
         assertThat(grid.getState()).isEqualTo(Day09.GridState.SOLVED);
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"""
-            F-7#F7
-            L7|FJ|
-            FJLJFJ
-            L7F7L7
-            FJ|L.|
-            L-J#LJ
-            """, """
-            ...
-            |#|
-            L-J
-            """
-    })
-    void unsolvedGridTest(String input) {
-        Day09.Grid grid = Day09.Grid.from(input);
+    @ValueSource(strings = {"unsolved-1.txt", "unsolved-2.txt"})
+    void unsolvedGridTest(String sampleName) {
+        Day09.Grid grid = Day09.Grid.from(sample(sampleName));
         assertThat(grid.getState()).isEqualTo(Day09.GridState.UNSOLVED);
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"""
-            F-7#F7
-            L7|FJ|
-            FJLJFJ
-            L7F7L7
-            FJ|L||
-            L-J#LJ
-            """, """
-            J#7
-            |#|
-            L-J
-            """
-    })
-    void invalidGridTest(String input) {
-        Day09.Grid grid = Day09.Grid.from(input);
+    @ValueSource(strings = {"invalid-1.txt", "invalid-2.txt"})
+    void invalidGridTest(String sampleName) {
+        Day09.Grid grid = Day09.Grid.from(sample(sampleName));
         assertThat(grid.getState()).isEqualTo(Day09.GridState.INVALID);
     }
 
     static Stream<Arguments> part1TestCases() {
-        return Stream.of(Arguments.of("""
-                        ...#..
-                        ......
-                        F...F.
-                        L..7..
-                        ......
-                        ...#..
-                        """, """
-                        F-7#F7
-                        L.....
-                        F..JF.
-                        L..7..
-                        F.....
-                        L-J#LJ
-                        """, 290521
+        return Stream.of(Arguments.of(sample("case1.txt"), sample("case1-part1-expected.txt"), 290521
                 ),
-                Arguments.of("""
-                        ...
-                        .#.
-                        ...
-                        """, """
-                        F-7
-                        |#|
-                        L-J
-                        """, 50104
-                ), Arguments.of("""
-                        ..........
-                        .|.F..|...
-                        ..|....-..
-                        ...L.F-..J
-                        L...#...-.
-                        .....-...|
-                        ..7#L..|..
-                        |.........
-                        ..||..-.-.
-                        ..........
-                        """, """
-                        F7F-.....7
-                        |||F..|L..
-                        ..||FJL-..
-                        ...LJF-..J
-                        L..7#L..-7
-                        F..JF-.F7|
-                        |F7#L..|||
-                        |||F...JLJ
-                        ||||..---7
-                        LJLJL----J
-                        """, 1853455));
+                Arguments.of(sample("case2.txt"), sample("solved-3x3.txt"), 50104
+                ), Arguments.of(sample("case3.txt"), sample("case3-part1-expected.txt"), 1853455));
     }
 
     @ParameterizedTest
@@ -197,83 +115,21 @@ class Day09Test {
 
     @Test
     void localCycleTest() {
-        Day09.Grid gridWithCycle = Day09.Grid.from("""
-                F-7#F7
-                L-J...
-                F..JF.
-                L..7..
-                F.....
-                L-J#LJ
-                """);
+        Day09.Grid gridWithCycle = Day09.Grid.from(sample("local-cycle.txt"));
         assertThat(gridWithCycle.getState()).isEqualTo(Day09.GridState.INVALID);
 
-        Day09.Grid openEndedGrid = Day09.Grid.from("""
-                F-7#F7
-                L-....
-                F..JF.
-                L..7..
-                F.....
-                L-J#LJ
-                """);
+        Day09.Grid openEndedGrid = Day09.Grid.from(sample("local-open-ended.txt"));
         assertThat(openEndedGrid.getState()).isEqualTo(Day09.GridState.UNSOLVED);
 
-        Day09.Grid solvedGrid = Day09.Grid.from("""
-                F-7
-                |#|
-                L-J
-                """);
+        Day09.Grid solvedGrid = Day09.Grid.from(sample("solved-3x3.txt"));
         assertThat(solvedGrid.getState()).isEqualTo(Day09.GridState.SOLVED);
     }
 
     static Stream<Arguments> part2TestCases() {
-        return Stream.of(Arguments.of("""
-                        ...#..
-                        ......
-                        F...F.
-                        L..7..
-                        ......
-                        ...#..
-                        """, """
-                        F-7#F7
-                        L7|FJ|
-                        FJLJFJ
-                        L7F7L7
-                        FJ|L7|
-                        L-J#LJ
-                        """, 662985
+        return Stream.of(Arguments.of(sample("case1.txt"), sample("solved-6x6.txt"), 662985
                 ),
-                Arguments.of("""
-                        ...
-                        .#.
-                        ...
-                        """, """
-                        F-7
-                        |#|
-                        L-J
-                        """, 50104
-                ), Arguments.of("""
-                        ..........
-                        .|.F..|...
-                        ..|....-..
-                        ...L.F-..J
-                        L...#...-.
-                        .....-...|
-                        ..7#L..|..
-                        |.........
-                        ..||..-.-.
-                        ..........
-                        """, """
-                        F7F-7F7F-7
-                        |||FJ||L7|
-                        ||||FJL-J|
-                        |LJLJF---J
-                        L--7#L---7
-                        F--JF-7F7|
-                        |F7#L7||||
-                        |||F7|LJLJ
-                        |||||L---7
-                        LJLJL----J
-                        """, 2663193));
+                Arguments.of(sample("case2.txt"), sample("solved-3x3.txt"), 50104
+                ), Arguments.of(sample("case3.txt"), sample("case3-part2-expected.txt"), 2663193));
     }
 
     @ParameterizedTest
@@ -290,11 +146,7 @@ class Day09Test {
     @Test
     void gridConnectedness() {
         // Given
-        Day09.Grid grid = Day09.Grid.from("""
-                F7F7
-                |LJ|
-                L--J
-                """);
+        Day09.Grid grid = Day09.Grid.from(sample("connectedness.txt"));
 
         assertThat(grid.isConnected(new Coordinate(0, 0), new Coordinate(1, 0))).isTrue();
         assertThat(grid.isConnected(new Coordinate(0, 0), new Coordinate(0, 1))).isTrue();

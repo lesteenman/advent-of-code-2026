@@ -3,6 +3,7 @@ package me.steenman.aoc.y2026;
 import me.steenman.aoc.y2026.Day06.Coordinate;
 import me.steenman.aoc.y2026.Day06.Corner;
 import me.steenman.aoc.y2026.Day06.Grid;
+import me.steenman.aoc.util.FileUtils;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -11,17 +12,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class Day06Test {
 
+    private static String sample(String name) {
+        return FileUtils.readResource(2026, 6, name);
+    }
+
     @Test
     void test3x3Grid() {
-        String input = """
-                7-8
-                6-9,8
-                1-4,6
-                5-7,6,2
-                9-2,4
-                3-1
-                8-3
-                """;
+        String input = sample("grid-3x3.txt");
 
         Day06 day06 = new Day06();
         day06.parse(input);
@@ -35,15 +32,7 @@ class Day06Test {
 
     @Test
     void test3x3GridCoordinateAlignment() {
-        String input = """
-                7-8
-                6-9,8
-                1-4,6
-                5-7,6,2
-                9-2,4
-                3-1
-                8-3
-                """;
+        String input = sample("grid-3x3.txt");
 
         Day06 day06 = new Day06();
         day06.parse(input);
@@ -84,15 +73,7 @@ class Day06Test {
 
     @Test
     void test3x3GridCoordinateAlignmentOffsetGrid() {
-        String input = """
-                7-8
-                6-9,8
-                1-4,6
-                5-7,6,2
-                9-2,4
-                3-1
-                8-3
-                """;
+        String input = sample("grid-3x3.txt");
 
         Day06 day06 = new Day06();
         day06.parse(input);
@@ -132,29 +113,7 @@ class Day06Test {
         // 16--14--18-- 8--25
         //  |   |   |   |   |
         // 21--23--17--11-- 4
-        String input = """
-                3-22
-                7-12,6,9
-                17-18,11,23
-                8-25
-                16-20,21
-                15-2,10,13,8
-                4-25
-                18-10,14,8
-                14-16
-                23-14,21
-                12-3
-                1-13,24
-                9-10,3,2
-                11-4,8
-                10-19
-                13-25
-                6-24,2
-                22-20,5
-                5-12
-                19-14,20,3
-                2-1
-                """;
+        String input = sample("grid-5x5.txt");
         Day06 day06 = new Day06();
         day06.parse(input);
 
@@ -181,29 +140,7 @@ class Day06Test {
         // 16--14--18-- 8--25
         //  |   |   |   |   |
         // 21--23--17--11-- 4
-        String input = """
-                3-22
-                7-12,6,9
-                17-18,11,23
-                8-25
-                16-20,21
-                15-2,10,13,8
-                4-25
-                18-10,14,8
-                14-16
-                23-14,21
-                12-3
-                1-13,24
-                9-10,3,2
-                11-4,8
-                10-19
-                13-25
-                6-24,2
-                22-20,5
-                5-12
-                19-14,20,3
-                2-1
-                """;
+        String input = sample("grid-5x5.txt");
         Day06 day06 = new Day06();
         day06.parse(input);
 

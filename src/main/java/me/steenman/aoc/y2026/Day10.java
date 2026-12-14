@@ -19,7 +19,7 @@ public class Day10 {
     private final List<RobotMap> maps;
 
     static void main() {
-        String input = FileUtils.readInputAsString("2026/day10");
+        String input = FileUtils.readInput(2026, 10);
 
         final Day10 day10 = Day10.from(input);
 

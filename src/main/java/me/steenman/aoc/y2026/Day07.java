@@ -29,7 +29,7 @@ public class Day07 {
     }
 
     static void main() {
-        String input = FileUtils.readInputAsString("2026/day07");
+        String input = FileUtils.readInput(2026, 7);
         final Day07 day = Day07.from(input);
 
         log.info("The shovel is at {}", day.getCoordinates("SHOVEL"));

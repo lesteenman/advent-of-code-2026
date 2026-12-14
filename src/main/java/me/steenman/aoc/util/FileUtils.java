@@ -1,38 +1,54 @@
 package me.steenman.aoc.util;
 
 import java.io.IOException;
-import java.net.URISyntaxException;
-import java.net.URL;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 
-public class FileUtils {
-    public static String readInputAsString(String inputFile) {
-        final String input = "input.txt";
-        return readFileAsString(inputFile, input);
+/**
+ * Reads per-day files from the classpath, laid out as {@code <year>/dayNN/<filename>}.
+ * <p>
+ * Puzzle inputs live in {@code src/main/resources/<year>/dayNN/input.txt} and are not committed (see README).
+ * Examples used by tests live in {@code src/test/resources/<year>/dayNN/}.
+ */
+public final class FileUtils {
+    private static final String INPUT_FILE = "input.txt";
+
+    private FileUtils() {
     }
 
-    public static String readFileAsString(String pathPrefix, String filename) {
-        final Path path;
-        try {
-            String fullPath = pathPrefix + "/" + filename;
-            URL systemResource = ClassLoader.getSystemResource(fullPath);
-            if (systemResource == null) {
-                throw new RuntimeException("File %s not found".formatted(fullPath));
+    /**
+     * Reads your personal puzzle input for the given day.
+     */
+    public static String readInput(int year, int day) {
+        return readResource(year, day, INPUT_FILE);
+    }
+
+    /**
+     * Whether your personal puzzle input for the given day is present, for tests that need it.
+     */
+    public static boolean hasInput(int year, int day) {
+        return FileUtils.class.getClassLoader().getResource(resourcePath(year, day, INPUT_FILE)) != null;
+    }
+
+    /**
+     * Reads any file in the given day's resource folder, such as an example from the test resources.
+     */
+    public static String readResource(int year, int day, String filename) {
+        String path = resourcePath(year, day, filename);
+        try (InputStream in = FileUtils.class.getClassLoader().getResourceAsStream(path)) {
+            if (in == null) {
+                throw new IllegalStateException(INPUT_FILE.equals(filename)
+                        ? "Puzzle input not found. Paste your input from https://adventofcode.com/%d/day/%d/input into src/main/resources/%s".formatted(year, day, path)
+                        : "Resource %s not found on the classpath".formatted(path));
             }
-
-            path = Path.of(systemResource.toURI());
-        } catch (URISyntaxException e) {
-            throw new RuntimeException("Could not read grid file", e);
-        }
-
-        final String input;
-        try {
-            input = Files.readString(path);
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         } catch (IOException e) {
-            throw new RuntimeException("Could not read grid file", e);
+            throw new UncheckedIOException("Could not read " + path, e);
         }
+    }
 
-        return input;
+    private static String resourcePath(int year, int day, String filename) {
+        return "%d/day%02d/%s".formatted(year, day, filename);
     }
 }

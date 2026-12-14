@@ -285,7 +285,7 @@ public class Day06 {
     }
 
     static void main() {
-        String input = FileUtils.readInputAsString("2026/day06");
+        String input = FileUtils.readInput(2026, 6);
 
         final Day06 day06 = new Day06();
         day06.parse(input);
