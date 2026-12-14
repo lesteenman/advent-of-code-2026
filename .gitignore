@@ -13,3 +13,6 @@ target/
 
 # Env / secrets
 .env
+
+# Advent of Code puzzle inputs are personal and must not be shared (see README.md)
+src/main/resources/*/day*/input.txt
