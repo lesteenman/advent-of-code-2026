@@ -57,8 +57,9 @@ Commits and pushes only happen when the user asks for them.
 
 ## 4. Running things in this repo
 
-- The Java project is in `aoc2026/` and is built with Maven. The `pom.xml` targets Java 25.
+- The Java project is at the repository root and is built with Maven. The `pom.xml` targets Java 25. Each year has its own package: `me.steenman.aoc.y<year>` (for example `y2026`).
 - The shell's default `java` may be older. Use the sdkman JDK 25 (`~/.sdkman/candidates/java/25.*`) as `JAVA_HOME`.
 - `mvn` may not be on `PATH`. A Maven distribution lives under `~/.m2/wrapper/dists/`.
-- Puzzle inputs are in `aoc2026/src/main/resources/dayNN/input.txt`.
-- Run one day's tests with `mvn -q test -Dtest=DayNNTest`.
+- Puzzle inputs are in `src/main/resources/<year>/dayNN/input.txt`, read with `FileUtils.readInput(year, day)`. They are git-ignored and must never be committed, pasted into code or tests, or sent anywhere: Advent of Code asks people not to share them.
+- Examples used by tests are in `src/test/resources/<year>/dayNN/`, read with `FileUtils.readResource(year, day, filename)`.
+- Run one day's tests with `mvn -q test -Dtest=DayNNTest`. With more than one year, the class name alone may match several; use the full name, for example `-Dtest='me.steenman.aoc.y2026.Day07Test'`.
