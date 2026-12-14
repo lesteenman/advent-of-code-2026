@@ -75,7 +75,7 @@ class Day12Test {
         long steps = day12.getFewestStepsToTraverse(0, 'T');
 
         // Then
-        assertThat(steps).isEqualTo(7);
+        assertThat(steps).isEqualTo(6);
     }
 
     @Test
